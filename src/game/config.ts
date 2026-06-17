@@ -11,8 +11,8 @@ import type {
   StatKey,
 } from '@/types/game';
 
-export const SAVE_VERSION = 8;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v8';
+export const SAVE_VERSION = 9;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v9';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -132,6 +132,10 @@ export const TREAT_ABUSE_HEALTH_PENALTY = 8;
 export const NEGLECT_HAPPINESS_THRESHOLD = 20;
 /** Durée cumulée de négligence (ms) avant l'état grognon. */
 export const NEGLECT_GRUMPY_MS = 20 * 60 * 1000; // 20 min
+/** Durée cumulée de négligence (ms) avant la déprime (réversible). */
+export const NEGLECT_DEPRESSED_MS = 2 * 60 * 60 * 1000; // 2 h
+/** Durée cumulée de négligence (ms) avant le départ en vacances. */
+export const NEGLECT_VACATION_MS = 8 * 60 * 60 * 1000; // 8 h
 
 /** Métadonnées d'affichage des personnages. */
 export const CREATURE_META: Record<CreatureId, { name: string; emoji: string }> = {

@@ -1,6 +1,7 @@
 import { CreatureSprite } from '@/assets/creatures/CreatureSprite';
 import { CareActions } from '@/components/CareActions/CareActions';
 import { StatBar } from '@/components/StatBar/StatBar';
+import { VacationScreen } from '@/components/VacationScreen/VacationScreen';
 import { useCreatureStats } from '@/hooks/useCreatureStats';
 import type { CreatureId, LifeStage } from '@/types/game';
 
@@ -17,10 +18,28 @@ const STAGE_LABEL: Record<LifeStage, string> = {
 
 /** Carte d'un personnage : avatar SVG animé, ses barres de stats, ses actions perso. */
 export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
-  const { creature, mood, bars, needsAttention, isDirty, isSick, isGrumpy } =
-    useCreatureStats(id);
+  const {
+    creature,
+    mood,
+    bars,
+    needsAttention,
+    isDirty,
+    isSick,
+    isGrumpy,
+    isDepressed,
+    onVacation,
+  } = useCreatureStats(id);
 
   const isEgg = creature.stage === 'egg';
+
+  // Parti se ressourcer : on remplace toute la carte par l'écran vacances.
+  if (onVacation) {
+    return (
+      <section className="creature" data-vacation aria-label={creature.name}>
+        <VacationScreen id={id} name={creature.name} />
+      </section>
+    );
+  }
 
   return (
     <section
@@ -28,6 +47,7 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
       data-mood={mood}
       data-stage={creature.stage}
       data-grumpy={isGrumpy || undefined}
+      data-depressed={isDepressed || undefined}
       data-attention={needsAttention || undefined}
       aria-label={creature.name}
     >
@@ -60,6 +80,11 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
               😤
             </span>
           )}
+          {isDepressed && (
+            <span className="creature__ailment" title="Triste">
+              😢
+            </span>
+          )}
         </div>
       </div>
 
@@ -72,10 +97,16 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
         <p className="creature__hatching">🥚 L'œuf va bientôt éclore…</p>
       ) : (
         <>
-          {isGrumpy && (
+          {isDepressed ? (
             <p className="creature__note">
-              {creature.name} boude un peu… réconforte-le 🤗
+              {creature.name} a le moral en berne… entoure-le de soins 💗
             </p>
+          ) : (
+            isGrumpy && (
+              <p className="creature__note">
+                {creature.name} boude un peu… réconforte-le 🤗
+              </p>
+            )
           )}
           <div className="creature__stats">
             {bars.map((bar) => (

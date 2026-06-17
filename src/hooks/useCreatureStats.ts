@@ -18,6 +18,10 @@ export interface CreatureView {
   isSick: boolean;
   /** Le personnage est-il grognon (négligé trop longtemps) ? */
   isGrumpy: boolean;
+  /** Le personnage est-il en déprime (négligence prolongée, réversible) ? */
+  isDepressed: boolean;
+  /** Le personnage est-il parti en vacances (négligence extrême) ? */
+  onVacation: boolean;
 }
 
 const STAT_LABELS: Record<StatKey, string> = {
@@ -60,22 +64,31 @@ export function useCreatureStats(id: CreatureId): CreatureView {
     const isDirty = creature.ailment.dirty;
     const isSick = creature.ailment.sickDosesLeft > 0;
     const isGrumpy = creature.grumpy;
+    const isDepressed = creature.depressed;
+    const onVacation = creature.onVacation;
 
     const needsAttention =
       !creature.asleep &&
       (isDirty ||
         isSick ||
         isGrumpy ||
+        isDepressed ||
+        onVacation ||
         bars.some((b) => b.value <= CRITICAL_THRESHOLD));
+
+    // En déprime, l'humeur affichée reste triste quel que soit le détail des stats.
+    const mood = isDepressed && !creature.asleep ? 'sad' : deriveMood(creature);
 
     return {
       creature,
-      mood: deriveMood(creature),
+      mood,
       bars,
       needsAttention,
       isDirty,
       isSick,
       isGrumpy,
+      isDepressed,
+      onVacation,
     };
   }, [creature]);
 }

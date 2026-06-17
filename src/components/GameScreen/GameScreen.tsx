@@ -21,6 +21,13 @@ export function GameScreen(): JSX.Element {
     window.setTimeout(() => setHearts(false), 1800);
   }, []);
 
+  // Reset confirmé : on repart d'un œuf neuf (action irréversible).
+  const handleReset = useCallback(() => {
+    if (window.confirm('Recommencer une nouvelle partie ? La progression actuelle sera perdue.')) {
+      reset();
+    }
+  }, [reset]);
+
   return (
     <main className="game" data-hearts={hearts || undefined}>
       <header className="game__header">
@@ -50,7 +57,7 @@ export function GameScreen(): JSX.Element {
       <MinigameBar />
 
       <footer className="game__footer">
-        <button type="button" className="btn btn--ghost" onClick={reset}>
+        <button type="button" className="btn btn--ghost" onClick={handleReset}>
           ↺ Recommencer
         </button>
       </footer>

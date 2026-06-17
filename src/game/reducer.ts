@@ -15,8 +15,10 @@ import {
   LOVE_DRIFT_PER_SECOND,
   LOVE_NEGLECT_PENALTY_PER_SECOND,
   MAX_OFFLINE_MS,
+  NEGLECT_DEPRESSED_MS,
   NEGLECT_GRUMPY_MS,
   NEGLECT_HAPPINESS_THRESHOLD,
+  NEGLECT_VACATION_MS,
   SAVE_VERSION,
   SICK_GAIN_FACTOR,
   SICK_HEALTH_PENALTY_PER_SECOND,
@@ -63,6 +65,8 @@ const makeCreature = (id: CreatureId, now: number): Creature => ({
   treatGivenAt: [],
   neglectMs: 0,
   grumpy: false,
+  depressed: false,
+  onVacation: false,
 });
 
 /** État de départ d'une nouvelle partie. */
@@ -180,8 +184,9 @@ const tickCreature = (
       ? withAilment
       : { ...withAilment, happinessAccum };
 
-  // Discipline adoucie : on cumule le temps de négligence (bonheur critique),
-  // et au-delà du seuil le personnage devient « grognon » (réversible).
+  // Discipline adoucie & fin de vie bienveillante : on cumule le temps de
+  // négligence (bonheur critique). Paliers réversibles : grognon → déprime →
+  // départ en vacances. Jamais de mort.
   const neglected =
     accrued.stage !== 'egg' &&
     accrued.stats.happiness <= NEGLECT_HAPPINESS_THRESHOLD;
@@ -189,10 +194,15 @@ const tickCreature = (
     ? accrued.neglectMs + seconds * 1000
     : Math.max(0, accrued.neglectMs - seconds * 1000);
   const grumpy = accrued.grumpy || neglectMs >= NEGLECT_GRUMPY_MS;
+  const depressed = accrued.depressed || neglectMs >= NEGLECT_DEPRESSED_MS;
+  const onVacation = accrued.onVacation || neglectMs >= NEGLECT_VACATION_MS;
   const disciplined =
-    neglectMs === accrued.neglectMs && grumpy === accrued.grumpy
+    neglectMs === accrued.neglectMs &&
+    grumpy === accrued.grumpy &&
+    depressed === accrued.depressed &&
+    onVacation === accrued.onVacation
       ? accrued
-      : { ...accrued, neglectMs, grumpy };
+      : { ...accrued, neglectMs, grumpy, depressed, onVacation };
 
   return advanceStage(disciplined, now);
 };
@@ -284,10 +294,21 @@ const applyFeedTreat = (creature: Creature, now: number): Creature => {
   return { ...gained, stats, treatGivenAt: recent };
 };
 
-/** `praise` / `comfort` : réconfortent (gains) et lèvent l'état grognon. */
+/** `praise` / `comfort` : réconfortent et lèvent les états négatifs (grognon,
+ *  déprime, vacances). C'est le geste qui « rappelle » un perso parti se ressourcer. */
 const applyReassure = (creature: Creature, action: GameActionType): Creature => {
-  const gained = applyGains(creature, action);
-  return { ...gained, grumpy: false, neglectMs: 0 };
+  // Au retour de vacances, on redonne un coup de pouce de bonheur.
+  const base = creature.onVacation
+    ? { ...creature, stats: { ...creature.stats, happiness: clamp(creature.stats.happiness + 30) } }
+    : creature;
+  const gained = applyGains(base, action);
+  return {
+    ...gained,
+    grumpy: false,
+    depressed: false,
+    onVacation: false,
+    neglectMs: 0,
+  };
 };
 
 /** Bascule l'état de sommeil d'un personnage. */
@@ -317,6 +338,9 @@ const applyAction = (
     // Actions individuelles : chaque type a son transform dédié si besoin.
     const key = creatureKey(target);
     const creature = state[key];
+    // Parti en vacances : seul « comfort » le rappelle ; les autres soins
+    // n'ont aucun effet tant qu'il est absent.
+    if (creature.onVacation && action !== 'comfort') return state;
     let updated: Creature;
     switch (action) {
       case 'sleep':

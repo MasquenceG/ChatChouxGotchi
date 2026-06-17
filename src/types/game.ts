@@ -65,6 +65,10 @@ export interface Creature {
   neglectMs: number;
   /** État « grognon » (discipline adoucie) : ramené par comfort/praise. */
   grumpy: boolean;
+  /** Déprime (négligence prolongée) : visuel terne, réversible par les soins. */
+  depressed: boolean;
+  /** Parti en vacances (négligence extrême) : revient au prochain soin attentionné. */
+  onVacation: boolean;
 }
 
 /** Toutes les actions déclenchables par le joueur. */

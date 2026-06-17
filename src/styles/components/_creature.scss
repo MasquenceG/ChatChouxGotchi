@@ -130,6 +130,17 @@
     }
   }
 
+  // En déprime : avatar terne et immobile.
+  &[data-depressed] .creature__svg {
+    filter: saturate(0.45) brightness(0.92);
+    animation: none;
+  }
+
+  // Carte « en vacances » : centrée, douce.
+  &[data-vacation] {
+    justify-content: center;
+  }
+
   // Tailles d'avatar par stade (l'œuf et le bébé sont plus petits).
   &[data-stage='egg'] .creature__svg,
   &[data-stage='baby'] .creature__svg {
