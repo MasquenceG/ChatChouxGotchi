@@ -11,8 +11,8 @@ import type {
   StatKey,
 } from '@/types/game';
 
-export const SAVE_VERSION = 6;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v6';
+export const SAVE_VERSION = 7;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v7';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -64,9 +64,18 @@ export const SLEEP_ENERGY_REGEN_PER_SECOND = 1.2;
 /** Le bonheur se dégrade plus lentement pendant le sommeil. */
 export const SLEEP_HAPPINESS_DECAY_FACTOR = 0.4;
 
-/** L'amour du couple suit la moyenne du bien-être ; vitesse de convergence /s.
- *  ~0.002/s = convergence douce sur plusieurs minutes (cohérent avec le decay ~3 h). */
-export const LOVE_DRIFT_PER_SECOND = 0.002;
+/** L'amour du couple dérive doucement (modèle « actions + dérive atténuée »).
+ *  Plus faible qu'avant : l'essentiel de l'amour vient désormais des actions. */
+export const LOVE_DRIFT_PER_SECOND = 0.0008;
+
+/** Pénalité d'amour par seconde si un personnage est négligé (bonheur critique). */
+export const LOVE_NEGLECT_PENALTY_PER_SECOND = 0.004;
+
+/** Seuils d'amour déterminant le statut du couple (une fois établi). */
+export const COUPLE_STATUS_THRESHOLDS = {
+  inseparable: 80,
+  close: 50,
+} as const;
 
 /** Plafond de temps offline pris en compte (24 h) pour éviter un reset brutal. */
 export const MAX_OFFLINE_MS = 24 * 60 * 60 * 1000;
@@ -83,6 +92,7 @@ export const ACTION_STAT_GAINS: Partial<
   praise: { happiness: 15 },
   comfort: { happiness: 12, energy: 4 },
   tickle: { happiness: 20 },
+  playTogether: { happiness: 18, energy: -8 },
 };
 
 /** Boost d'amour du couple par action. */
@@ -97,6 +107,7 @@ export const ACTION_LOVE_GAIN: Record<GameActionType, number> = {
   comfort: 5,
   tickle: 10,
   cuddle: 20,
+  playTogether: 12,
 };
 
 /** Cooldowns (ms) pour limiter le spam de certaines actions. */
@@ -105,6 +116,7 @@ export const ACTION_COOLDOWN_MS: Partial<Record<GameActionType, number>> = {
   praise: 5_000,
   tickle: 8_000,
   cuddle: 30_000,
+  playTogether: 12_000,
 };
 
 // --- Friandises & discipline douce -----------------------------------------

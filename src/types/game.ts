@@ -12,6 +12,9 @@ export type LifeStage = 'egg' | 'baby' | 'child' | 'adult';
 /** Variantes d'apparence adulte (selon la qualité des soins reçus). */
 export type AdultVariant = 'A' | 'B' | 'C';
 
+/** Niveau de complicité du couple (dérivé de l'amour, ou verrouillé). */
+export type CoupleStatus = 'locked' | 'distant' | 'close' | 'inseparable';
+
 /** Les stats individuelles d'un personnage. Valeurs bornées 0..100. */
 export interface CreatureStats {
   /** Faim : 100 = repu, 0 = affamé. */
@@ -75,7 +78,8 @@ export type GameActionType =
   | 'praise' // féliciter : bonheur + un peu d'amour
   | 'comfort' // réconforter un personnage négligé (enlève l'état grognon)
   | 'tickle' // guilis (les deux ensemble)
-  | 'cuddle'; // crac crac (les deux ensemble) 💞
+  | 'cuddle' // crac crac (les deux ensemble) 💞
+  | 'playTogether'; // jouer ensemble (les deux)
 
 /** Cible d'une action : un personnage précis, ou le couple. */
 export type ActionTarget = CreatureId | 'couple';
@@ -88,6 +92,10 @@ export interface GameState {
   owl: Creature;
   /** Amour du couple : 0..100. */
   love: number;
+  /** Couple établi (débloqué quand les deux sont adultes). */
+  coupleEstablished: boolean;
+  /** L'événement « amour au maximum » a-t-il déjà été montré ? */
+  loveMaxedAck: boolean;
   /** Monnaie virtuelle (gagnée via mini-jeux ; usage boutique en V2). */
   currency: number;
   /** Timestamp (ms) du dernier tick appliqué — sert au decay hors-ligne. */
@@ -111,5 +119,6 @@ export type GameDispatchAction =
   | { type: 'ACTION'; action: GameActionType; target: ActionTarget; now: number }
   | { type: 'TICK'; now: number; rng?: Rng }
   | { type: 'FINISH_MINIGAME'; reward: MinigameRewardPayload; now: number }
+  | { type: 'ACK_LOVE_MAXED' }
   | { type: 'RESET' }
   | { type: 'HYDRATE'; state: GameState };

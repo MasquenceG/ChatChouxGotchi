@@ -34,4 +34,10 @@
     background: linear-gradient(90deg, #ff9ebb, $color-love);
     transition: width 0.5s ease;
   }
+
+  // Verrouillé tant que le couple n'est pas établi.
+  &[data-locked] {
+    opacity: 0.65;
+    filter: grayscale(0.4);
+  }
 }

@@ -1,6 +1,22 @@
+@use '../abstracts/variables' as *;
+
 .action-bar {
   display: flex;
-  gap: 0.75rem;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+
+  &__buttons {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  &__lock {
+    font-size: 0.85rem;
+    color: $color-muted;
+    font-weight: 600;
+    text-align: center;
+  }
 }

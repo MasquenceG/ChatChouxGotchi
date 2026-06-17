@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react';
 
 import { ActionBar } from '@/components/ActionBar/ActionBar';
+import { CoupleEvent } from '@/components/CoupleEvent/CoupleEvent';
 import { CreatureCard } from '@/components/Creature/Creature';
 import { LoveMeter } from '@/components/LoveMeter/LoveMeter';
 import { MinigameBar } from '@/components/minigames/MinigameBar';
+import { useCoupleStatus } from '@/hooks/useCoupleStatus';
 import { useGame } from '@/hooks/useGame';
 
 /** Écran principal du jeu : les deux personnages, l'amour du couple, les actions. */
 export function GameScreen(): JSX.Element {
   const { state, reset } = useGame();
+  const { status } = useCoupleStatus();
   const [hearts, setHearts] = useState(false);
 
   // Effet visuel "crac crac" : écran tamisé + pluie de cœurs.
@@ -31,7 +34,7 @@ export function GameScreen(): JSX.Element {
 
       <LoveMeter />
 
-      <div className="game__couple">
+      <div className="game__couple" data-couple={status}>
         <CreatureCard id="hedgehog" />
         <div className="game__heart" aria-hidden="true">
           💞
@@ -48,6 +51,8 @@ export function GameScreen(): JSX.Element {
           ↺ Recommencer
         </button>
       </footer>
+
+      <CoupleEvent />
 
       {hearts && (
         <div className="hearts-overlay" aria-hidden="true">

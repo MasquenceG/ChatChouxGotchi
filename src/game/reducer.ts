@@ -13,6 +13,7 @@ import {
   HEALTH_DANGER_THRESHOLD,
   HEALTH_PENALTY_PER_SECOND,
   LOVE_DRIFT_PER_SECOND,
+  LOVE_NEGLECT_PENALTY_PER_SECOND,
   MAX_OFFLINE_MS,
   NEGLECT_GRUMPY_MS,
   NEGLECT_HAPPINESS_THRESHOLD,
@@ -30,6 +31,7 @@ import {
 } from '@/game/config';
 import { freshAilment, isSick, rollAilments } from '@/game/ailments';
 import { accumulateHappiness, advanceStage, stageDecayMultiplier } from '@/game/stages';
+import { bothAdult, someoneNeglected } from '@/game/selectors';
 import type {
   ActionTarget,
   Creature,
@@ -68,6 +70,8 @@ export const createInitialState = (now: number = Date.now()): GameState => ({
   hedgehog: makeCreature('hedgehog', now),
   owl: makeCreature('owl', now),
   love: 50,
+  coupleEstablished: false,
+  loveMaxedAck: false,
   currency: 0,
   lastTick: now,
   cooldowns: {},
@@ -136,11 +140,14 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
 const wellbeing = (c: Creature): number =>
   (c.stats.hunger + c.stats.energy + c.stats.happiness + c.stats.health) / 4;
 
-/** Fait dériver l'amour vers le bien-être moyen du couple. */
+/** Fait dériver l'amour : douce convergence vers le bien-être + pénalité de négligence. */
 const driftLove = (state: GameState, seconds: number): number => {
   const target = (wellbeing(state.hedgehog) + wellbeing(state.owl)) / 2;
   const delta = (target - state.love) * Math.min(1, LOVE_DRIFT_PER_SECOND * seconds);
-  return clamp(state.love + delta);
+  const neglectPenalty = someoneNeglected(state)
+    ? LOVE_NEGLECT_PENALTY_PER_SECOND * seconds
+    : 0;
+  return clamp(state.love + delta - neglectPenalty);
 };
 
 /** Applique decay + maux + évolution de stade + bonheur cumulé à un personnage. */
@@ -193,13 +200,19 @@ const applyTick = (state: GameState, now: number, rng: Rng = Math.random): GameS
   if (elapsedMs <= 0) return state;
   const seconds = elapsedMs / 1000;
 
-  return {
+  const ticked: GameState = {
     ...state,
     hedgehog: tickCreature(state.hedgehog, seconds, now, rng),
     owl: tickCreature(state.owl, seconds, now, rng),
     love: driftLove(state, seconds),
     lastTick: now,
   };
+
+  // Le couple s'établit dès que les deux sont adultes (verrou levé).
+  if (!ticked.coupleEstablished && bothAdult(ticked)) {
+    ticked.coupleEstablished = true;
+  }
+  return ticked;
 };
 
 const isOnCooldown = (
@@ -289,6 +302,10 @@ const applyAction = (
 ): GameState => {
   if (isOnCooldown(state, action, now)) return state;
 
+  // Verrou : les actions de couple sont indisponibles tant que le couple
+  // n'est pas établi (les deux doivent être adultes).
+  if (target === 'couple' && !state.coupleEstablished) return state;
+
   let next: GameState = { ...state };
 
   if (target !== 'couple') {
@@ -358,6 +375,8 @@ export const gameReducer = (
         currency: Math.max(0, ticked.currency + currency),
       };
     }
+    case 'ACK_LOVE_MAXED':
+      return state.loveMaxedAck ? state : { ...state, loveMaxedAck: true };
     case 'HYDRATE':
       return applyTick(action.state, Date.now());
     case 'RESET':
