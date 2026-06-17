@@ -22,6 +22,14 @@ export interface CreatureStats {
 /** Clés de stats individuelles, utiles pour itérer (barres, decay…). */
 export type StatKey = keyof CreatureStats;
 
+/** Maux passagers d'un personnage (saleté, maladie). */
+export interface Ailment {
+  /** Une saleté est-elle présente ? (fait baisser le bonheur si ignorée). */
+  dirty: boolean;
+  /** 0 = sain ; > 0 = malade, nombre de doses de soin restantes. */
+  sickDosesLeft: number;
+}
+
 /** État complet d'un personnage. */
 export interface Creature {
   id: CreatureId;
@@ -32,6 +40,8 @@ export interface Creature {
   stats: CreatureStats;
   /** Le personnage dort-il ? (modifie le decay et l'UI). */
   asleep: boolean;
+  /** Maux passagers (saleté, maladie). */
+  ailment: Ailment;
 }
 
 /** Toutes les actions déclenchables par le joueur. */
@@ -39,6 +49,8 @@ export type GameActionType =
   | 'feed' // nourrir un personnage
   | 'sleep' // endormir / réveiller un personnage
   | 'play' // jouer avec un personnage
+  | 'clean' // nettoyer la saleté d'un personnage
+  | 'heal' // administrer une dose de soin à un personnage malade
   | 'tickle' // guilis (les deux ensemble)
   | 'cuddle'; // crac crac (les deux ensemble) 💞
 
@@ -59,9 +71,12 @@ export interface GameState {
   cooldowns: Partial<Record<GameActionType, number>>;
 }
 
+/** Source d'aléa injectable (déterministe en test). Renvoie [0, 1). */
+export type Rng = () => number;
+
 /** Action du reducer. */
 export type GameDispatchAction =
   | { type: 'ACTION'; action: GameActionType; target: ActionTarget; now: number }
-  | { type: 'TICK'; now: number }
+  | { type: 'TICK'; now: number; rng?: Rng }
   | { type: 'RESET' }
   | { type: 'HYDRATE'; state: GameState };

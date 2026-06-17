@@ -67,6 +67,22 @@
     }
   }
 
+  // Icônes de maux (saleté / maladie) en bas de l'avatar.
+  &__ailments {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    display: flex;
+    gap: 0.2rem;
+  }
+
+  &__ailment {
+    font-size: 1.25rem;
+    @include animatable {
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+  }
+
   &[data-attention] {
     box-shadow: 0 0 0 3px rgba(239, 111, 111, 0.35), $shadow-card;
   }

@@ -10,8 +10,12 @@ export interface CreatureView {
   mood: Mood;
   /** Liste ordonnée des stats pour l'affichage des barres. */
   bars: { key: StatKey; value: number; label: string }[];
-  /** Le personnage réclame-t-il de l'attention (stat critique) ? */
+  /** Le personnage réclame-t-il de l'attention (stat critique ou mal) ? */
   needsAttention: boolean;
+  /** Une saleté est-elle présente ? */
+  isDirty: boolean;
+  /** Le personnage est-il malade ? */
+  isSick: boolean;
 }
 
 const STAT_LABELS: Record<StatKey, string> = {
@@ -51,10 +55,20 @@ export function useCreatureStats(id: CreatureId): CreatureView {
       label: STAT_LABELS[key],
     }));
 
+    const isDirty = creature.ailment.dirty;
+    const isSick = creature.ailment.sickDosesLeft > 0;
+
     const needsAttention =
       !creature.asleep &&
-      bars.some((b) => b.value <= CRITICAL_THRESHOLD);
+      (isDirty || isSick || bars.some((b) => b.value <= CRITICAL_THRESHOLD));
 
-    return { creature, mood: deriveMood(creature), bars, needsAttention };
+    return {
+      creature,
+      mood: deriveMood(creature),
+      bars,
+      needsAttention,
+      isDirty,
+      isSick,
+    };
   }, [creature]);
 }

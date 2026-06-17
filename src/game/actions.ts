@@ -31,5 +31,7 @@ export const feed = (who: CreatureId, now?: number) => doAction('feed', who, now
 export const toggleSleep = (who: CreatureId, now?: number) =>
   doAction('sleep', who, now);
 export const play = (who: CreatureId, now?: number) => doAction('play', who, now);
+export const clean = (who: CreatureId, now?: number) => doAction('clean', who, now);
+export const heal = (who: CreatureId, now?: number) => doAction('heal', who, now);
 export const tickle = (now?: number) => doAction('tickle', 'couple', now);
 export const cuddle = (now?: number) => doAction('cuddle', 'couple', now);

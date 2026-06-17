@@ -11,8 +11,9 @@ interface CreatureCardProps {
 
 /** Carte d'un personnage : avatar SVG animé, ses barres de stats, ses actions perso. */
 export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
-  const { creature, mood, bars, needsAttention } = useCreatureStats(id);
-  const { feed, play, toggleSleep } = useGame();
+  const { creature, mood, bars, needsAttention, isDirty, isSick } =
+    useCreatureStats(id);
+  const { feed, play, toggleSleep, clean, heal } = useGame();
 
   const Avatar = id === 'hedgehog' ? Hedgehog : Owl;
 
@@ -30,6 +31,18 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
             ❗
           </span>
         )}
+        <div className="creature__ailments" aria-hidden="true">
+          {isDirty && (
+            <span className="creature__ailment" title="Sale">
+              💩
+            </span>
+          )}
+          {isSick && (
+            <span className="creature__ailment" title="Malade">
+              🤒
+            </span>
+          )}
+        </div>
       </div>
 
       <h2 className="creature__name">
@@ -66,6 +79,26 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
         >
           {creature.asleep ? '☀️ Réveiller' : '😴 Dormir'}
         </button>
+        {isDirty && (
+          <button
+            type="button"
+            className="btn btn--clean"
+            onClick={() => clean(id)}
+            disabled={creature.asleep}
+          >
+            🧼 Nettoyer
+          </button>
+        )}
+        {isSick && (
+          <button
+            type="button"
+            className="btn btn--heal"
+            onClick={() => heal(id)}
+            disabled={creature.asleep}
+          >
+            💊 Soigner
+          </button>
+        )}
       </div>
     </section>
   );

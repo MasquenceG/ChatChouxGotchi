@@ -5,8 +5,8 @@
 
 import type { CreatureId, GameActionType, StatKey } from '@/types/game';
 
-export const SAVE_VERSION = 2;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v2';
+export const SAVE_VERSION = 3;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v3';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -32,6 +32,27 @@ export const HEALTH_DANGER_THRESHOLD = 15;
 /** Decay de santé additionnel par seconde, par stat critique (faim/énergie basses). */
 export const HEALTH_PENALTY_PER_SECOND = 0.01;
 
+// --- Maux passagers (saleté & maladie) -------------------------------------
+
+/** Probabilité par seconde qu'une saleté apparaisse (si pas déjà sale).
+ *  ~1/3600 ⇒ en moyenne une saleté par heure de présence. */
+export const DIRT_APPEAR_PER_SECOND = 1 / 3600;
+/** Probabilité de base par seconde de tomber malade (si sain). ~1/14400 ⇒ ~1/4 h. */
+export const SICK_APPEAR_PER_SECOND = 1 / 14_400;
+/** Multiplicateur de risque de maladie quand la santé est basse (≤ seuil). */
+export const SICK_LOW_HEALTH_MULTIPLIER = 4;
+/** Seuil de santé basse qui augmente le risque de maladie. */
+export const SICK_HEALTH_THRESHOLD = 40;
+/** Nombre de doses de soin nécessaires pour guérir une maladie. */
+export const SICK_DOSES_REQUIRED = 3;
+
+/** Decay de bonheur additionnel par seconde quand le personnage est sale. */
+export const DIRTY_HAPPINESS_PENALTY_PER_SECOND = 0.01;
+/** Decay de santé additionnel par seconde quand le personnage est malade. */
+export const SICK_HEALTH_PENALTY_PER_SECOND = 0.02;
+/** Les soins (gains d'action) sont moins efficaces quand le perso est malade. */
+export const SICK_GAIN_FACTOR = 0.5;
+
 /** Quand un personnage dort, l'énergie remonte au lieu de descendre. */
 export const SLEEP_ENERGY_REGEN_PER_SECOND = 1.2;
 /** Le bonheur se dégrade plus lentement pendant le sommeil. */
@@ -50,6 +71,8 @@ export const ACTION_STAT_GAINS: Partial<
 > = {
   feed: { hunger: 35, happiness: 5, health: 3 },
   play: { happiness: 25, energy: -10, hunger: -5 },
+  clean: { happiness: 8 },
+  heal: { health: 15 },
   tickle: { happiness: 20 },
 };
 
@@ -58,6 +81,8 @@ export const ACTION_LOVE_GAIN: Record<GameActionType, number> = {
   feed: 3,
   sleep: 2,
   play: 6,
+  clean: 2,
+  heal: 4,
   tickle: 10,
   cuddle: 20,
 };

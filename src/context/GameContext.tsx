@@ -37,6 +37,8 @@ export interface GameContextValue {
   feed: (who: CreatureId) => void;
   toggleSleep: (who: CreatureId) => void;
   play: (who: CreatureId) => void;
+  clean: (who: CreatureId) => void;
+  heal: (who: CreatureId) => void;
   tickle: () => void;
   cuddle: () => void;
   reset: () => void;
@@ -68,6 +70,8 @@ export function GameProvider({ children }: { children: ReactNode }): JSX.Element
       feed: (who) => dispatch(A.feed(who)),
       toggleSleep: (who) => dispatch(A.toggleSleep(who)),
       play: (who) => dispatch(A.play(who)),
+      clean: (who) => dispatch(A.clean(who)),
+      heal: (who) => dispatch(A.heal(who)),
       tickle: () => dispatch(A.tickle()),
       cuddle: () => dispatch(A.cuddle()),
       reset: () => dispatch(A.reset()),

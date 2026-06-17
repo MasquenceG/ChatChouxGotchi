@@ -9,16 +9,20 @@ import {
   ACTION_STAT_GAINS,
   CREATURE_META,
   DECAY_PER_SECOND,
+  DIRTY_HAPPINESS_PENALTY_PER_SECOND,
   HEALTH_DANGER_THRESHOLD,
   HEALTH_PENALTY_PER_SECOND,
   LOVE_DRIFT_PER_SECOND,
   MAX_OFFLINE_MS,
   SAVE_VERSION,
+  SICK_GAIN_FACTOR,
+  SICK_HEALTH_PENALTY_PER_SECOND,
   SLEEP_ENERGY_REGEN_PER_SECOND,
   SLEEP_HAPPINESS_DECAY_FACTOR,
   STAT_MAX,
   STAT_MIN,
 } from '@/game/config';
+import { freshAilment, isSick, rollAilments } from '@/game/ailments';
 import type {
   ActionTarget,
   Creature,
@@ -27,6 +31,7 @@ import type {
   GameActionType,
   GameDispatchAction,
   GameState,
+  Rng,
   StatKey,
 } from '@/types/game';
 
@@ -40,6 +45,7 @@ const makeCreature = (id: CreatureId): Creature => ({
   emoji: CREATURE_META[id].emoji,
   asleep: false,
   stats: { hunger: 80, energy: 80, happiness: 80, health: 100 },
+  ailment: freshAilment(),
 });
 
 /** État de départ d'une nouvelle partie. */
@@ -78,6 +84,19 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
     );
   }
 
+  // Saleté ignorée → le bonheur baisse plus vite.
+  if (creature.ailment.dirty) {
+    next.happiness = clamp(
+      next.happiness - DIRTY_HAPPINESS_PENALTY_PER_SECOND * seconds,
+    );
+  }
+  // Maladie → la santé se dégrade plus vite.
+  if (creature.ailment.sickDosesLeft > 0) {
+    next.health = clamp(
+      next.health - SICK_HEALTH_PENALTY_PER_SECOND * seconds,
+    );
+  }
+
   // Réveil automatique quand l'énergie est pleine.
   const asleep = creature.asleep && next.energy < STAT_MAX;
   return { ...creature, stats: next, asleep };
@@ -94,16 +113,23 @@ const driftLove = (state: GameState, seconds: number): number => {
   return clamp(state.love + delta);
 };
 
+/** Applique decay + tirage des maux à un personnage. */
+const tickCreature = (creature: Creature, seconds: number, rng: Rng): Creature => {
+  const decayed = decayCreature(creature, seconds);
+  const ailment = rollAilments(decayed, seconds, rng);
+  return ailment === decayed.ailment ? decayed : { ...decayed, ailment };
+};
+
 /** TICK : applique le temps écoulé (gère aussi le rattrapage offline). */
-const applyTick = (state: GameState, now: number): GameState => {
+const applyTick = (state: GameState, now: number, rng: Rng = Math.random): GameState => {
   const elapsedMs = Math.min(MAX_OFFLINE_MS, Math.max(0, now - state.lastTick));
   if (elapsedMs <= 0) return state;
   const seconds = elapsedMs / 1000;
 
   return {
     ...state,
-    hedgehog: decayCreature(state.hedgehog, seconds),
-    owl: decayCreature(state.owl, seconds),
+    hedgehog: tickCreature(state.hedgehog, seconds, rng),
+    owl: tickCreature(state.owl, seconds, rng),
     love: driftLove(state, seconds),
     lastTick: now,
   };
@@ -125,16 +151,39 @@ const withCooldown = (
   return { ...state.cooldowns, [action]: now + ms };
 };
 
-/** Applique les gains de stats d'une action à un personnage. */
+/** Applique les gains de stats d'une action à un personnage.
+ *  Les gains positifs sont atténués si le personnage est malade. */
 const applyGains = (creature: Creature, action: GameActionType): Creature => {
   const gains = ACTION_STAT_GAINS[action];
   if (!gains) return creature;
+  const sick = isSick(creature) && action !== 'heal';
   const next: CreatureStats = { ...creature.stats };
   for (const key of STAT_KEYS) {
     const g = gains[key];
-    if (g !== undefined) next[key] = clamp(next[key] + g);
+    if (g === undefined) continue;
+    const applied = sick && g > 0 ? g * SICK_GAIN_FACTOR : g;
+    next[key] = clamp(next[key] + applied);
   }
   return { ...creature, stats: next };
+};
+
+/** `clean` : enlève la saleté (+ gains de bonheur). Sans effet si déjà propre. */
+const applyClean = (creature: Creature): Creature => {
+  const gained = applyGains(creature, 'clean');
+  return { ...gained, ailment: { ...creature.ailment, dirty: false } };
+};
+
+/** `heal` : consomme une dose de soin (+ gain de santé). Sans effet si sain. */
+const applyHeal = (creature: Creature): Creature => {
+  if (!isSick(creature)) return creature;
+  const gained = applyGains(creature, 'heal');
+  return {
+    ...gained,
+    ailment: {
+      ...creature.ailment,
+      sickDosesLeft: Math.max(0, creature.ailment.sickDosesLeft - 1),
+    },
+  };
 };
 
 /** Bascule l'état de sommeil d'un personnage. */
@@ -159,8 +208,14 @@ const applyAction = (
   if (action === 'sleep' && target !== 'couple') {
     const key = creatureKey(target);
     next = { ...next, [key]: toggleSleep(state[key]) };
+  } else if (action === 'clean' && target !== 'couple') {
+    const key = creatureKey(target);
+    next = { ...next, [key]: applyClean(state[key]) };
+  } else if (action === 'heal' && target !== 'couple') {
+    const key = creatureKey(target);
+    next = { ...next, [key]: applyHeal(state[key]) };
   } else if (target !== 'couple') {
-    // feed / play / tickle ciblant un personnage individuel
+    // feed / play ciblant un personnage individuel
     const key = creatureKey(target);
     next = { ...next, [key]: applyGains(state[key], action) };
   } else if (action === 'tickle') {
@@ -186,7 +241,7 @@ export const gameReducer = (
 ): GameState => {
   switch (action.type) {
     case 'TICK':
-      return applyTick(state, action.now);
+      return applyTick(state, action.now, action.rng);
     case 'ACTION': {
       // On applique d'abord le temps écoulé pour que l'action parte d'un état à jour.
       const ticked = applyTick(state, action.now);
