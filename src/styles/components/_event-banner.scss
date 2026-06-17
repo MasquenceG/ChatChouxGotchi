@@ -1,0 +1,39 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+@use '../abstracts/animations' as *;
+
+.event-banner {
+  @include card;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed $color-love;
+
+  &__emoji {
+    font-size: 1.8rem;
+    @include animatable {
+      animation: wiggle 1.6s ease-in-out infinite;
+    }
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: block;
+    color: $color-love;
+  }
+
+  &__message {
+    font-size: 0.85rem;
+    color: $color-text;
+  }
+
+  // Teintes par type d'événement.
+  &[data-kind='christmas'] { border-color: #4caf50; }
+  &[data-kind='valentine'] { border-color: $color-love; }
+  &[data-kind='anniversary'] { border-color: #f6c453; }
+}

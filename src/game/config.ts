@@ -11,8 +11,8 @@ import type {
   StatKey,
 } from '@/types/game';
 
-export const SAVE_VERSION = 7;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v7';
+export const SAVE_VERSION = 8;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v8';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;

@@ -96,6 +96,10 @@ export interface GameState {
   coupleEstablished: boolean;
   /** L'événement « amour au maximum » a-t-il déjà été montré ? */
   loveMaxedAck: boolean;
+  /** Anniversaire du couple au format 'MM-DD' (fixé à l'établissement). */
+  coupleAnniversary: string | null;
+  /** Ids d'événements de date déjà acquittés (clé = `${eventKind}:${YYYY-MM-DD}`). */
+  acknowledgedEvents: string[];
   /** Monnaie virtuelle (gagnée via mini-jeux ; usage boutique en V2). */
   currency: number;
   /** Timestamp (ms) du dernier tick appliqué — sert au decay hors-ligne. */
@@ -120,5 +124,6 @@ export type GameDispatchAction =
   | { type: 'TICK'; now: number; rng?: Rng }
   | { type: 'FINISH_MINIGAME'; reward: MinigameRewardPayload; now: number }
   | { type: 'ACK_LOVE_MAXED' }
+  | { type: 'ACK_EVENT'; id: string; now: number }
   | { type: 'RESET' }
   | { type: 'HYDRATE'; state: GameState };

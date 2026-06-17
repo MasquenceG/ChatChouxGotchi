@@ -51,3 +51,9 @@ export const playTogether = (now?: number) =>
   doAction('playTogether', 'couple', now);
 
 export const ackLoveMaxed = (): GameDispatchAction => ({ type: 'ACK_LOVE_MAXED' });
+
+export const ackEvent = (id: string, now: number = Date.now()): GameDispatchAction => ({
+  type: 'ACK_EVENT',
+  id,
+  now,
+});

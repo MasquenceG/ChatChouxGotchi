@@ -46,6 +46,7 @@ export interface GameContextValue {
   cuddle: () => void;
   playTogether: () => void;
   ackLoveMaxed: () => void;
+  ackEvent: (id: string) => void;
   /** Applique la récompense d'un mini-jeu (bonheur/amour/monnaie). */
   applyMinigameReward: (reward: {
     happiness: number;
@@ -90,6 +91,7 @@ export function GameProvider({ children }: { children: ReactNode }): JSX.Element
       cuddle: () => dispatch(A.cuddle()),
       playTogether: () => dispatch(A.playTogether()),
       ackLoveMaxed: () => dispatch(A.ackLoveMaxed()),
+      ackEvent: (id) => dispatch(A.ackEvent(id)),
       applyMinigameReward: (reward) => dispatch(A.finishMinigame(reward)),
       reset: () => dispatch(A.reset()),
       cooldownLeft: (action) =>

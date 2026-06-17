@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActionBar } from '@/components/ActionBar/ActionBar';
 import { CoupleEvent } from '@/components/CoupleEvent/CoupleEvent';
 import { CreatureCard } from '@/components/Creature/Creature';
+import { EventBanner } from '@/components/EventBanner/EventBanner';
 import { LoveMeter } from '@/components/LoveMeter/LoveMeter';
 import { MinigameBar } from '@/components/minigames/MinigameBar';
 import { useCoupleStatus } from '@/hooks/useCoupleStatus';
@@ -31,6 +32,8 @@ export function GameScreen(): JSX.Element {
           🪙 {state.currency}
         </p>
       </header>
+
+      <EventBanner />
 
       <LoveMeter />
 

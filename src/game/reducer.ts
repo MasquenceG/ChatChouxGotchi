@@ -32,6 +32,7 @@ import {
 import { freshAilment, isSick, rollAilments } from '@/game/ailments';
 import { accumulateHappiness, advanceStage, stageDecayMultiplier } from '@/game/stages';
 import { bothAdult, someoneNeglected } from '@/game/selectors';
+import { monthDay } from '@/game/events';
 import type {
   ActionTarget,
   Creature,
@@ -72,6 +73,8 @@ export const createInitialState = (now: number = Date.now()): GameState => ({
   love: 50,
   coupleEstablished: false,
   loveMaxedAck: false,
+  coupleAnniversary: null,
+  acknowledgedEvents: [],
   currency: 0,
   lastTick: now,
   cooldowns: {},
@@ -211,6 +214,8 @@ const applyTick = (state: GameState, now: number, rng: Rng = Math.random): GameS
   // Le couple s'établit dès que les deux sont adultes (verrou levé).
   if (!ticked.coupleEstablished && bothAdult(ticked)) {
     ticked.coupleEstablished = true;
+    // L'anniversaire du couple est fixé au jour de l'établissement.
+    ticked.coupleAnniversary = monthDay(new Date(now));
   }
   return ticked;
 };
@@ -377,6 +382,18 @@ export const gameReducer = (
     }
     case 'ACK_LOVE_MAXED':
       return state.loveMaxedAck ? state : { ...state, loveMaxedAck: true };
+    case 'ACK_EVENT': {
+      if (state.acknowledgedEvents.includes(action.id)) return state;
+      // Petit bonus festif : amour + bonheur des deux.
+      const ticked = applyTick(state, action.now);
+      return {
+        ...ticked,
+        love: clamp(ticked.love + 8),
+        hedgehog: addHappiness(ticked.hedgehog, 10),
+        owl: addHappiness(ticked.owl, 10),
+        acknowledgedEvents: [...ticked.acknowledgedEvents, action.id],
+      };
+    }
     case 'HYDRATE':
       return applyTick(action.state, Date.now());
     case 'RESET':
