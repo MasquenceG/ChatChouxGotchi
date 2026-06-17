@@ -19,6 +19,11 @@ export const tick = (now: number = Date.now()): GameDispatchAction => ({
   now,
 });
 
+export const finishMinigame = (
+  reward: { happiness: number; love: number; currency: number },
+  now: number = Date.now(),
+): GameDispatchAction => ({ type: 'FINISH_MINIGAME', reward, now });
+
 export const reset = (): GameDispatchAction => ({ type: 'RESET' });
 
 export const hydrate = (state: GameState): GameDispatchAction => ({

@@ -88,6 +88,8 @@ export interface GameState {
   owl: Creature;
   /** Amour du couple : 0..100. */
   love: number;
+  /** Monnaie virtuelle (gagnée via mini-jeux ; usage boutique en V2). */
+  currency: number;
   /** Timestamp (ms) du dernier tick appliqué — sert au decay hors-ligne. */
   lastTick: number;
   /** Cooldowns par action (timestamp ms de fin de cooldown). */
@@ -97,9 +99,17 @@ export interface GameState {
 /** Source d'aléa injectable (déterministe en test). Renvoie [0, 1). */
 export type Rng = () => number;
 
+/** Récompense d'un mini-jeu (bonheur/amour/monnaie). */
+export interface MinigameRewardPayload {
+  happiness: number;
+  love: number;
+  currency: number;
+}
+
 /** Action du reducer. */
 export type GameDispatchAction =
   | { type: 'ACTION'; action: GameActionType; target: ActionTarget; now: number }
   | { type: 'TICK'; now: number; rng?: Rng }
+  | { type: 'FINISH_MINIGAME'; reward: MinigameRewardPayload; now: number }
   | { type: 'RESET' }
   | { type: 'HYDRATE'; state: GameState };

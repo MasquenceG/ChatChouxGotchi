@@ -3,11 +3,12 @@ import { useCallback, useState } from 'react';
 import { ActionBar } from '@/components/ActionBar/ActionBar';
 import { CreatureCard } from '@/components/Creature/Creature';
 import { LoveMeter } from '@/components/LoveMeter/LoveMeter';
+import { MinigameBar } from '@/components/minigames/MinigameBar';
 import { useGame } from '@/hooks/useGame';
 
 /** Écran principal du jeu : les deux personnages, l'amour du couple, les actions. */
 export function GameScreen(): JSX.Element {
-  const { reset } = useGame();
+  const { state, reset } = useGame();
   const [hearts, setHearts] = useState(false);
 
   // Effet visuel "crac crac" : écran tamisé + pluie de cœurs.
@@ -23,6 +24,9 @@ export function GameScreen(): JSX.Element {
           ChatChoux<span className="game__title-accent">Gotchi</span>
         </h1>
         <p className="game__subtitle">Prends soin de Choupisson 🦔 &amp; ChatChoux 🦉</p>
+        <p className="game__currency" aria-label="Pièces">
+          🪙 {state.currency}
+        </p>
       </header>
 
       <LoveMeter />
@@ -36,6 +40,8 @@ export function GameScreen(): JSX.Element {
       </div>
 
       <ActionBar onCuddleEffect={handleCuddleEffect} />
+
+      <MinigameBar />
 
       <footer className="game__footer">
         <button type="button" className="btn btn--ghost" onClick={reset}>

@@ -36,6 +36,12 @@
     font-weight: 600;
   }
 
+  &__currency {
+    margin-top: 0.3rem;
+    font-weight: 700;
+    color: #b8860b;
+  }
+
   &__couple {
     display: flex;
     flex-direction: column;

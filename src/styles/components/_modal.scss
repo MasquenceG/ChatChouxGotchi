@@ -1,0 +1,46 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(93, 68, 86, 0.45);
+  @include flex-center;
+  padding: 1rem;
+
+  &__panel {
+    @include card;
+    width: min(440px, 100%);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 1rem 1.1rem 1.25rem;
+    outline: none;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  &__title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: $color-love;
+  }
+
+  &__close {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: $color-muted;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+
+    &:hover {
+      background: $color-love-soft;
+    }
+  }
+}

@@ -44,6 +44,12 @@ export interface GameContextValue {
   comfort: (who: CreatureId) => void;
   tickle: () => void;
   cuddle: () => void;
+  /** Applique la récompense d'un mini-jeu (bonheur/amour/monnaie). */
+  applyMinigameReward: (reward: {
+    happiness: number;
+    love: number;
+    currency: number;
+  }) => void;
   reset: () => void;
   /** Cooldown restant (ms) pour une action, 0 si dispo. */
   cooldownLeft: (action: GameActionType) => number;
@@ -80,6 +86,7 @@ export function GameProvider({ children }: { children: ReactNode }): JSX.Element
       comfort: (who) => dispatch(A.comfort(who)),
       tickle: () => dispatch(A.tickle()),
       cuddle: () => dispatch(A.cuddle()),
+      applyMinigameReward: (reward) => dispatch(A.finishMinigame(reward)),
       reset: () => dispatch(A.reset()),
       cooldownLeft: (action) =>
         Math.max(0, (state.cooldowns[action] ?? 0) - Date.now()),

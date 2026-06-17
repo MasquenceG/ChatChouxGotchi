@@ -68,9 +68,19 @@ export const createInitialState = (now: number = Date.now()): GameState => ({
   hedgehog: makeCreature('hedgehog', now),
   owl: makeCreature('owl', now),
   love: 50,
+  currency: 0,
   lastTick: now,
   cooldowns: {},
 });
+
+/** Ajoute du bonheur à un personnage (gain ponctuel, hors action typée). */
+const addHappiness = (creature: Creature, amount: number): Creature =>
+  amount === 0
+    ? creature
+    : {
+        ...creature,
+        stats: { ...creature.stats, happiness: clamp(creature.stats.happiness + amount) },
+      };
 
 const STAT_KEYS: StatKey[] = ['hunger', 'energy', 'happiness', 'health'];
 
@@ -336,6 +346,17 @@ export const gameReducer = (
       // On applique d'abord le temps écoulé pour que l'action parte d'un état à jour.
       const ticked = applyTick(state, action.now);
       return applyAction(ticked, action.action, action.target, action.now);
+    }
+    case 'FINISH_MINIGAME': {
+      const ticked = applyTick(state, action.now);
+      const { happiness, love, currency } = action.reward;
+      return {
+        ...ticked,
+        hedgehog: addHappiness(ticked.hedgehog, happiness),
+        owl: addHappiness(ticked.owl, happiness),
+        love: clamp(ticked.love + love),
+        currency: Math.max(0, ticked.currency + currency),
+      };
     }
     case 'HYDRATE':
       return applyTick(action.state, Date.now());
