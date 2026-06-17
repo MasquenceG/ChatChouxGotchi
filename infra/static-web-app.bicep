@@ -2,7 +2,7 @@
 // Déployé dans le resource group existant rg-minisites.
 
 @description('Nom de la Static Web App.')
-param name string = 'swa-chatchouxgotchi'
+param name string = 'chatchouxgotchi'
 
 @description('Emplacement de la Static Web App. Free tier limité à certaines régions.')
 @allowed([

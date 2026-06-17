@@ -3,25 +3,16 @@
 # À exécuter une fois (ou quand l'infra change). Idempotent (mode incremental).
 # =============================================================================
 
-trigger:
-  branches:
-    include:
-      - main
-  paths:
-    include:
-      - infra/**
-      - pipelines/infra-pipeline.yml
+trigger: none
 
 pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  # ⚙️ À ADAPTER : nom de la service connection ARM dans Azure DevOps
-  # (Project settings > Service connections).
-  azureServiceConnection: 'sc-azure-minisites'
+  azureServiceConnection: 'sc-minisites'
   resourceGroup: 'rg-minisites'
   location: 'westeurope'
-  staticWebAppName: 'swa-chatchouxgotchi'
+  staticWebAppName: 'chatchouxgotchi'
 
 stages:
   - stage: ProvisionInfra

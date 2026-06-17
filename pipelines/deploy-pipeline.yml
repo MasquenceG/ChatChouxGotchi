@@ -1,28 +1,19 @@
 # =============================================================================
 # Pipeline DEPLOY — build l'app React (Vite) et la déploie sur la Static Web App
 # existante ChatChouxGotchi. Le build est délégué à Oryx (côté Static Web Apps).
-# Prérequis : la pipeline Infra a déjà créé "swa-chatchouxgotchi".
+# Prérequis : la pipeline Infra a déjà créé "chatchouxgotchi".
 # =============================================================================
 
-trigger:
-  branches:
-    include:
-      - main
-  paths:
-    exclude:
-      - infra/**
-      - pipelines/infra-pipeline.yml
-      - docker/**
-      - README.md
+trigger: none
 
 pool:
   vmImage: 'ubuntu-latest'
 
 variables:
   # ⚙️ À ADAPTER : même service connection ARM que la pipeline Infra.
-  azureServiceConnection: 'sc-azure-minisites'
+  azureServiceConnection: 'sc-minisites'
   resourceGroup: 'rg-minisites'
-  staticWebAppName: 'swa-chatchouxgotchi'
+  staticWebAppName: 'chatchouxgotchi'
 
 stages:
   - stage: BuildAndDeploy

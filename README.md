@@ -57,7 +57,7 @@ Deux pipelines Azure DevOps **séparées**, dans le resource group existant `rg-
 ### 1. Pipeline Infra — `pipelines/infra-pipeline.yml`
 
 Provisionne la ressource via Bicep (`infra/static-web-app.bicep`), nommée
-`swa-chatchouxgotchi`. Idempotente (mode incremental). À lancer une fois, puis à
+`chatchouxgotchi`. Idempotente (mode incremental). À lancer une fois, puis à
 chaque changement d'infra.
 
 ### 2. Pipeline Deploy — `pipelines/deploy-pipeline.yml`
@@ -71,7 +71,7 @@ existante. Le **deployment token** est récupéré automatiquement depuis la res
 1. Crée une **service connection ARM** dans Azure DevOps (Project settings →
    Service connections) pointant vers l'abonnement contenant `rg-minisites`.
 2. Reporte son nom dans la variable `azureServiceConnection` des **deux** pipelines
-   (valeur par défaut : `sc-azure-minisites`).
+   (valeur par défaut : `sc-minisites`).
 3. Crée les deux pipelines dans Azure DevOps en pointant vers ces fichiers YAML.
 4. Lance **Infra** d'abord, puis **Deploy**.
 
