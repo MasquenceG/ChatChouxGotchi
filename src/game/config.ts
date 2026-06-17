@@ -62,6 +62,6 @@ export const ACTION_COOLDOWN_MS: Partial<Record<GameActionType, number>> = {
 
 /** Métadonnées d'affichage des personnages. */
 export const CREATURE_META: Record<CreatureId, { name: string; emoji: string }> = {
-  hedgehog: { name: 'Choux', emoji: '🦔' },
-  owl: { name: 'Chouette', emoji: '🦉' },
+  hedgehog: { name: 'Choupisson', emoji: '🦔' },
+  owl: { name: 'ChatChoux', emoji: '🦉' },
 };

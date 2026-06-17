@@ -22,7 +22,7 @@ export function GameScreen(): JSX.Element {
         <h1 className="game__title">
           ChatChoux<span className="game__title-accent">Gotchi</span>
         </h1>
-        <p className="game__subtitle">Prends soin de Choux 🦔 &amp; Chouette 🦉</p>
+        <p className="game__subtitle">Prends soin de Choupisson 🦔 &amp; ChatChoux 🦉</p>
       </header>
 
       <LoveMeter />
