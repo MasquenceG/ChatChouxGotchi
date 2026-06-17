@@ -14,6 +14,9 @@ export interface CreatureStats {
   energy: number;
   /** Bonheur : 100 = ravi, 0 = triste. */
   happiness: number;
+  /** Santé : 100 = en pleine forme, 0 = mal en point. Baisse seule lentement,
+   *  et plus vite si la faim ou l'énergie sont au plancher. */
+  health: number;
 }
 
 /** Clés de stats individuelles, utiles pour itérer (barres, decay…). */

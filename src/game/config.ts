@@ -5,8 +5,8 @@
 
 import type { CreatureId, GameActionType, StatKey } from '@/types/game';
 
-export const SAVE_VERSION = 1;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v1';
+export const SAVE_VERSION = 2;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v2';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -19,19 +19,27 @@ export const TICK_INTERVAL_MS = 5_000;
  * Decay par seconde réelle, par stat.
  * On exprime par seconde puis on multiplie par le temps écoulé (gère l'offline).
  */
+// Rythme « Tamagotchi » : une stat pleine se vide en ~3 h (10 800 s).
 export const DECAY_PER_SECOND: Record<StatKey, number> = {
-  hunger: 0.15,
-  energy: 0.1,
-  happiness: 0.12,
+  hunger: 0.0093, // ~3 h
+  energy: 0.0067, // ~4 h (un peu plus lent)
+  happiness: 0.0079, // ~3,5 h
+  health: 0.0028, // ~10 h : la santé baisse lentement d'elle-même
 };
 
+/** Seuil de stat « au plancher » qui met la santé en danger. */
+export const HEALTH_DANGER_THRESHOLD = 15;
+/** Decay de santé additionnel par seconde, par stat critique (faim/énergie basses). */
+export const HEALTH_PENALTY_PER_SECOND = 0.01;
+
 /** Quand un personnage dort, l'énergie remonte au lieu de descendre. */
-export const SLEEP_ENERGY_REGEN_PER_SECOND = 0.4;
+export const SLEEP_ENERGY_REGEN_PER_SECOND = 1.2;
 /** Le bonheur se dégrade plus lentement pendant le sommeil. */
 export const SLEEP_HAPPINESS_DECAY_FACTOR = 0.4;
 
-/** L'amour du couple suit la moyenne du bien-être ; vitesse de convergence /s. */
-export const LOVE_DRIFT_PER_SECOND = 0.05;
+/** L'amour du couple suit la moyenne du bien-être ; vitesse de convergence /s.
+ *  ~0.002/s = convergence douce sur plusieurs minutes (cohérent avec le decay ~3 h). */
+export const LOVE_DRIFT_PER_SECOND = 0.002;
 
 /** Plafond de temps offline pris en compte (24 h) pour éviter un reset brutal. */
 export const MAX_OFFLINE_MS = 24 * 60 * 60 * 1000;
@@ -40,7 +48,7 @@ export const MAX_OFFLINE_MS = 24 * 60 * 60 * 1000;
 export const ACTION_STAT_GAINS: Partial<
   Record<GameActionType, Partial<Record<StatKey, number>>>
 > = {
-  feed: { hunger: 35, happiness: 5 },
+  feed: { hunger: 35, happiness: 5, health: 3 },
   play: { happiness: 25, energy: -10, hunger: -5 },
   tickle: { happiness: 20 },
 };

@@ -29,6 +29,12 @@
     &[data-level='low'] { background: $color-stat-low; }
   }
 
+  // La santé garde un bleu-vert « clinique » quand elle est haute pour se
+  // distinguer des autres jauges (mid/low restent jaune/rouge = alerte).
+  &[data-stat='health'] .stat-bar__fill[data-level='high'] {
+    background: $color-health;
+  }
+
   &__value {
     text-align: right;
     font-weight: 700;

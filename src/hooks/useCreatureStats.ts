@@ -18,6 +18,7 @@ const STAT_LABELS: Record<StatKey, string> = {
   hunger: 'Faim',
   energy: 'Énergie',
   happiness: 'Bonheur',
+  health: 'Santé',
 };
 
 const CRITICAL_THRESHOLD = 25;
@@ -25,7 +26,11 @@ const CRITICAL_THRESHOLD = 25;
 function deriveMood(creature: Creature): Mood {
   if (creature.asleep) return 'asleep';
   const avg =
-    (creature.stats.hunger + creature.stats.energy + creature.stats.happiness) / 3;
+    (creature.stats.hunger +
+      creature.stats.energy +
+      creature.stats.happiness +
+      creature.stats.health) /
+    4;
   if (avg >= 60) return 'happy';
   if (avg >= 35) return 'neutral';
   return 'sad';

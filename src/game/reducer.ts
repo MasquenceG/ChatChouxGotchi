@@ -9,6 +9,8 @@ import {
   ACTION_STAT_GAINS,
   CREATURE_META,
   DECAY_PER_SECOND,
+  HEALTH_DANGER_THRESHOLD,
+  HEALTH_PENALTY_PER_SECOND,
   LOVE_DRIFT_PER_SECOND,
   MAX_OFFLINE_MS,
   SAVE_VERSION,
@@ -37,7 +39,7 @@ const makeCreature = (id: CreatureId): Creature => ({
   name: CREATURE_META[id].name,
   emoji: CREATURE_META[id].emoji,
   asleep: false,
-  stats: { hunger: 80, energy: 80, happiness: 80 },
+  stats: { hunger: 80, energy: 80, happiness: 80, health: 100 },
 });
 
 /** État de départ d'une nouvelle partie. */
@@ -50,7 +52,7 @@ export const createInitialState = (now: number = Date.now()): GameState => ({
   cooldowns: {},
 });
 
-const STAT_KEYS: StatKey[] = ['hunger', 'energy', 'happiness'];
+const STAT_KEYS: StatKey[] = ['hunger', 'energy', 'happiness', 'health'];
 
 /** Applique le decay temporel à un personnage sur `seconds` secondes. */
 const decayCreature = (creature: Creature, seconds: number): Creature => {
@@ -66,6 +68,16 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
     next[key] = clamp(next[key] - DECAY_PER_SECOND[key] * factor * seconds);
   }
 
+  // Couplage santé : la faim/énergie au plancher dégradent la santé plus vite.
+  const danger =
+    (creature.stats.hunger <= HEALTH_DANGER_THRESHOLD ? 1 : 0) +
+    (creature.stats.energy <= HEALTH_DANGER_THRESHOLD ? 1 : 0);
+  if (danger > 0) {
+    next.health = clamp(
+      next.health - HEALTH_PENALTY_PER_SECOND * danger * seconds,
+    );
+  }
+
   // Réveil automatique quand l'énergie est pleine.
   const asleep = creature.asleep && next.energy < STAT_MAX;
   return { ...creature, stats: next, asleep };
@@ -73,7 +85,7 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
 
 /** Moyenne du bien-être d'un personnage (0..100). */
 const wellbeing = (c: Creature): number =>
-  (c.stats.hunger + c.stats.energy + c.stats.happiness) / 3;
+  (c.stats.hunger + c.stats.energy + c.stats.happiness + c.stats.health) / 4;
 
 /** Fait dériver l'amour vers le bien-être moyen du couple. */
 const driftLove = (state: GameState, seconds: number): number => {
@@ -151,8 +163,11 @@ const applyAction = (
     // feed / play / tickle ciblant un personnage individuel
     const key = creatureKey(target);
     next = { ...next, [key]: applyGains(state[key], action) };
+  } else if (action === 'tickle') {
+    // Les guilis ne donnent du bonheur qu'à ChatChoux (le hibou).
+    next = { ...next, owl: applyGains(state.owl, action) };
   } else {
-    // Action de couple (tickle / cuddle) : touche les deux.
+    // Autres actions de couple (cuddle) : touchent les deux.
     next = {
       ...next,
       hedgehog: applyGains(state.hedgehog, action),
