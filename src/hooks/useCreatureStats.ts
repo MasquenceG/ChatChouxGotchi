@@ -16,6 +16,8 @@ export interface CreatureView {
   isDirty: boolean;
   /** Le personnage est-il malade ? */
   isSick: boolean;
+  /** Le personnage est-il grognon (négligé trop longtemps) ? */
+  isGrumpy: boolean;
 }
 
 const STAT_LABELS: Record<StatKey, string> = {
@@ -57,10 +59,14 @@ export function useCreatureStats(id: CreatureId): CreatureView {
 
     const isDirty = creature.ailment.dirty;
     const isSick = creature.ailment.sickDosesLeft > 0;
+    const isGrumpy = creature.grumpy;
 
     const needsAttention =
       !creature.asleep &&
-      (isDirty || isSick || bars.some((b) => b.value <= CRITICAL_THRESHOLD));
+      (isDirty ||
+        isSick ||
+        isGrumpy ||
+        bars.some((b) => b.value <= CRITICAL_THRESHOLD));
 
     return {
       creature,
@@ -69,6 +75,7 @@ export function useCreatureStats(id: CreatureId): CreatureView {
       needsAttention,
       isDirty,
       isSick,
+      isGrumpy,
     };
   }, [creature]);
 }

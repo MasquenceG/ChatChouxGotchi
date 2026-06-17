@@ -115,6 +115,21 @@
     }
   }
 
+  &__note {
+    font-size: 0.85rem;
+    color: $color-stat-low;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  // Personnage grognon : avatar légèrement désaturé + balancement contrarié.
+  &[data-grumpy] .creature__svg {
+    filter: saturate(0.8) brightness(0.97);
+    @include animatable {
+      animation: wiggle 1.2s ease-in-out infinite;
+    }
+  }
+
   // Tailles d'avatar par stade (l'œuf et le bébé sont plus petits).
   &[data-stage='egg'] .creature__svg,
   &[data-stage='baby'] .creature__svg {

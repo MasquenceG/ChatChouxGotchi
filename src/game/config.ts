@@ -11,8 +11,8 @@ import type {
   StatKey,
 } from '@/types/game';
 
-export const SAVE_VERSION = 4;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v4';
+export const SAVE_VERSION = 5;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v5';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -75,29 +75,51 @@ export const MAX_OFFLINE_MS = 24 * 60 * 60 * 1000;
 export const ACTION_STAT_GAINS: Partial<
   Record<GameActionType, Partial<Record<StatKey, number>>>
 > = {
-  feed: { hunger: 35, happiness: 5, health: 3 },
+  feedMeal: { hunger: 35, happiness: 4, health: 3 },
+  feedTreat: { happiness: 18, hunger: 8 },
   play: { happiness: 25, energy: -10, hunger: -5 },
   clean: { happiness: 8 },
   heal: { health: 15 },
+  praise: { happiness: 15 },
+  comfort: { happiness: 12, energy: 4 },
   tickle: { happiness: 20 },
 };
 
 /** Boost d'amour du couple par action. */
 export const ACTION_LOVE_GAIN: Record<GameActionType, number> = {
-  feed: 3,
+  feedMeal: 3,
+  feedTreat: 2,
   sleep: 2,
   play: 6,
   clean: 2,
   heal: 4,
+  praise: 4,
+  comfort: 5,
   tickle: 10,
   cuddle: 20,
 };
 
 /** Cooldowns (ms) pour limiter le spam de certaines actions. */
 export const ACTION_COOLDOWN_MS: Partial<Record<GameActionType, number>> = {
+  feedTreat: 6_000,
+  praise: 5_000,
   tickle: 8_000,
   cuddle: 30_000,
 };
+
+// --- Friandises & discipline douce -----------------------------------------
+
+/** Fenêtre (ms) durant laquelle on compte les friandises récentes (abus). */
+export const TREAT_WINDOW_MS = 10 * 60 * 1000; // 10 min
+/** Nombre de friandises dans la fenêtre au-delà duquel la santé baisse. */
+export const TREAT_ABUSE_THRESHOLD = 3;
+/** Pénalité de santé par friandise au-delà du seuil. */
+export const TREAT_ABUSE_HEALTH_PENALTY = 8;
+
+/** Seuil de bonheur en-dessous duquel le personnage est « négligé ». */
+export const NEGLECT_HAPPINESS_THRESHOLD = 20;
+/** Durée cumulée de négligence (ms) avant l'état grognon. */
+export const NEGLECT_GRUMPY_MS = 20 * 60 * 1000; // 20 min
 
 /** Métadonnées d'affichage des personnages. */
 export const CREATURE_META: Record<CreatureId, { name: string; emoji: string }> = {

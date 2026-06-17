@@ -1,7 +1,7 @@
 import { CreatureSprite } from '@/assets/creatures/CreatureSprite';
+import { CareActions } from '@/components/CareActions/CareActions';
 import { StatBar } from '@/components/StatBar/StatBar';
 import { useCreatureStats } from '@/hooks/useCreatureStats';
-import { useGame } from '@/hooks/useGame';
 import type { CreatureId, LifeStage } from '@/types/game';
 
 interface CreatureCardProps {
@@ -17,9 +17,8 @@ const STAGE_LABEL: Record<LifeStage, string> = {
 
 /** Carte d'un personnage : avatar SVG animé, ses barres de stats, ses actions perso. */
 export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
-  const { creature, mood, bars, needsAttention, isDirty, isSick } =
+  const { creature, mood, bars, needsAttention, isDirty, isSick, isGrumpy } =
     useCreatureStats(id);
-  const { feed, play, toggleSleep, clean, heal } = useGame();
 
   const isEgg = creature.stage === 'egg';
 
@@ -28,6 +27,7 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
       className="creature"
       data-mood={mood}
       data-stage={creature.stage}
+      data-grumpy={isGrumpy || undefined}
       data-attention={needsAttention || undefined}
       aria-label={creature.name}
     >
@@ -55,6 +55,11 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
               🤒
             </span>
           )}
+          {isGrumpy && (
+            <span className="creature__ailment" title="Grognon">
+              😤
+            </span>
+          )}
         </div>
       </div>
 
@@ -66,64 +71,24 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
       {isEgg ? (
         <p className="creature__hatching">🥚 L'œuf va bientôt éclore…</p>
       ) : (
-        <div className="creature__stats">
-          {bars.map((bar) => (
-            <StatBar
-              key={bar.key}
-              statKey={bar.key}
-              label={bar.label}
-              value={bar.value}
-            />
-          ))}
-        </div>
-      )}
-
-      {!isEgg && (
-      <div className="creature__actions">
-        <button
-          type="button"
-          className="btn btn--feed"
-          onClick={() => feed(id)}
-          disabled={creature.asleep}
-        >
-          🍎 Nourrir
-        </button>
-        <button
-          type="button"
-          className="btn btn--play"
-          onClick={() => play(id)}
-          disabled={creature.asleep}
-        >
-          🎾 Jouer
-        </button>
-        <button
-          type="button"
-          className="btn btn--sleep"
-          onClick={() => toggleSleep(id)}
-        >
-          {creature.asleep ? '☀️ Réveiller' : '😴 Dormir'}
-        </button>
-        {isDirty && (
-          <button
-            type="button"
-            className="btn btn--clean"
-            onClick={() => clean(id)}
-            disabled={creature.asleep}
-          >
-            🧼 Nettoyer
-          </button>
-        )}
-        {isSick && (
-          <button
-            type="button"
-            className="btn btn--heal"
-            onClick={() => heal(id)}
-            disabled={creature.asleep}
-          >
-            💊 Soigner
-          </button>
-        )}
-      </div>
+        <>
+          {isGrumpy && (
+            <p className="creature__note">
+              {creature.name} boude un peu… réconforte-le 🤗
+            </p>
+          )}
+          <div className="creature__stats">
+            {bars.map((bar) => (
+              <StatBar
+                key={bar.key}
+                statKey={bar.key}
+                label={bar.label}
+                value={bar.value}
+              />
+            ))}
+          </div>
+          <CareActions id={id} />
+        </>
       )}
     </section>
   );

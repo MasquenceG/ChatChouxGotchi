@@ -34,11 +34,14 @@ function loadState(): GameState {
 
 export interface GameContextValue {
   state: GameState;
-  feed: (who: CreatureId) => void;
+  feedMeal: (who: CreatureId) => void;
+  feedTreat: (who: CreatureId) => void;
   toggleSleep: (who: CreatureId) => void;
   play: (who: CreatureId) => void;
   clean: (who: CreatureId) => void;
   heal: (who: CreatureId) => void;
+  praise: (who: CreatureId) => void;
+  comfort: (who: CreatureId) => void;
   tickle: () => void;
   cuddle: () => void;
   reset: () => void;
@@ -67,11 +70,14 @@ export function GameProvider({ children }: { children: ReactNode }): JSX.Element
   const value = useMemo<GameContextValue>(
     () => ({
       state,
-      feed: (who) => dispatch(A.feed(who)),
+      feedMeal: (who) => dispatch(A.feedMeal(who)),
+      feedTreat: (who) => dispatch(A.feedTreat(who)),
       toggleSleep: (who) => dispatch(A.toggleSleep(who)),
       play: (who) => dispatch(A.play(who)),
       clean: (who) => dispatch(A.clean(who)),
       heal: (who) => dispatch(A.heal(who)),
+      praise: (who) => dispatch(A.praise(who)),
+      comfort: (who) => dispatch(A.comfort(who)),
       tickle: () => dispatch(A.tickle()),
       cuddle: () => dispatch(A.cuddle()),
       reset: () => dispatch(A.reset()),

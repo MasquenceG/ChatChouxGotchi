@@ -56,15 +56,24 @@ export interface Creature {
   happinessAccum: number;
   /** Variante d'apparence une fois adulte (null avant). */
   adultVariant: AdultVariant | null;
+  /** Timestamps (ms) des friandises récentes — l'abus dégrade la santé. */
+  treatGivenAt: number[];
+  /** Durée cumulée (ms) de négligence (bonheur critique). Sert à la discipline douce. */
+  neglectMs: number;
+  /** État « grognon » (discipline adoucie) : ramené par comfort/praise. */
+  grumpy: boolean;
 }
 
 /** Toutes les actions déclenchables par le joueur. */
 export type GameActionType =
-  | 'feed' // nourrir un personnage
+  | 'feedMeal' // repas : comble surtout la faim
+  | 'feedTreat' // friandise : booste le bonheur, mais abus → santé baisse
   | 'sleep' // endormir / réveiller un personnage
   | 'play' // jouer avec un personnage
   | 'clean' // nettoyer la saleté d'un personnage
   | 'heal' // administrer une dose de soin à un personnage malade
+  | 'praise' // féliciter : bonheur + un peu d'amour
+  | 'comfort' // réconforter un personnage négligé (enlève l'état grognon)
   | 'tickle' // guilis (les deux ensemble)
   | 'cuddle'; // crac crac (les deux ensemble) 💞
 

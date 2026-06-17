@@ -14,9 +14,14 @@ import {
   HEALTH_PENALTY_PER_SECOND,
   LOVE_DRIFT_PER_SECOND,
   MAX_OFFLINE_MS,
+  NEGLECT_GRUMPY_MS,
+  NEGLECT_HAPPINESS_THRESHOLD,
   SAVE_VERSION,
   SICK_GAIN_FACTOR,
   SICK_HEALTH_PENALTY_PER_SECOND,
+  TREAT_ABUSE_HEALTH_PENALTY,
+  TREAT_ABUSE_THRESHOLD,
+  TREAT_WINDOW_MS,
   SLEEP_ENERGY_REGEN_PER_SECOND,
   SLEEP_HAPPINESS_DECAY_FACTOR,
   STAT_MAX,
@@ -52,6 +57,9 @@ const makeCreature = (id: CreatureId, now: number): Creature => ({
   stageSince: now,
   happinessAccum: 80,
   adultVariant: null,
+  treatGivenAt: [],
+  neglectMs: 0,
+  grumpy: false,
 });
 
 /** État de départ d'une nouvelle partie. */
@@ -152,7 +160,21 @@ const tickCreature = (
       ? withAilment
       : { ...withAilment, happinessAccum };
 
-  return advanceStage(accrued, now);
+  // Discipline adoucie : on cumule le temps de négligence (bonheur critique),
+  // et au-delà du seuil le personnage devient « grognon » (réversible).
+  const neglected =
+    accrued.stage !== 'egg' &&
+    accrued.stats.happiness <= NEGLECT_HAPPINESS_THRESHOLD;
+  const neglectMs = neglected
+    ? accrued.neglectMs + seconds * 1000
+    : Math.max(0, accrued.neglectMs - seconds * 1000);
+  const grumpy = accrued.grumpy || neglectMs >= NEGLECT_GRUMPY_MS;
+  const disciplined =
+    neglectMs === accrued.neglectMs && grumpy === accrued.grumpy
+      ? accrued
+      : { ...accrued, neglectMs, grumpy };
+
+  return advanceStage(disciplined, now);
 };
 
 /** TICK : applique le temps écoulé (gère aussi le rattrapage offline). */
@@ -221,6 +243,25 @@ const applyHeal = (creature: Creature): Creature => {
   };
 };
 
+/** `feedTreat` : friandise. Compte les friandises récentes ; l'abus dégrade la santé. */
+const applyFeedTreat = (creature: Creature, now: number): Creature => {
+  const gained = applyGains(creature, 'feedTreat');
+  const recent = [...creature.treatGivenAt, now].filter(
+    (t) => now - t <= TREAT_WINDOW_MS,
+  );
+  const stats = { ...gained.stats };
+  if (recent.length > TREAT_ABUSE_THRESHOLD) {
+    stats.health = clamp(stats.health - TREAT_ABUSE_HEALTH_PENALTY);
+  }
+  return { ...gained, stats, treatGivenAt: recent };
+};
+
+/** `praise` / `comfort` : réconfortent (gains) et lèvent l'état grognon. */
+const applyReassure = (creature: Creature, action: GameActionType): Creature => {
+  const gained = applyGains(creature, action);
+  return { ...gained, grumpy: false, neglectMs: 0 };
+};
+
 /** Bascule l'état de sommeil d'un personnage. */
 const toggleSleep = (creature: Creature): Creature => ({
   ...creature,
@@ -240,19 +281,33 @@ const applyAction = (
 
   let next: GameState = { ...state };
 
-  if (action === 'sleep' && target !== 'couple') {
+  if (target !== 'couple') {
+    // Actions individuelles : chaque type a son transform dédié si besoin.
     const key = creatureKey(target);
-    next = { ...next, [key]: toggleSleep(state[key]) };
-  } else if (action === 'clean' && target !== 'couple') {
-    const key = creatureKey(target);
-    next = { ...next, [key]: applyClean(state[key]) };
-  } else if (action === 'heal' && target !== 'couple') {
-    const key = creatureKey(target);
-    next = { ...next, [key]: applyHeal(state[key]) };
-  } else if (target !== 'couple') {
-    // feed / play ciblant un personnage individuel
-    const key = creatureKey(target);
-    next = { ...next, [key]: applyGains(state[key], action) };
+    const creature = state[key];
+    let updated: Creature;
+    switch (action) {
+      case 'sleep':
+        updated = toggleSleep(creature);
+        break;
+      case 'clean':
+        updated = applyClean(creature);
+        break;
+      case 'heal':
+        updated = applyHeal(creature);
+        break;
+      case 'feedTreat':
+        updated = applyFeedTreat(creature, now);
+        break;
+      case 'praise':
+      case 'comfort':
+        updated = applyReassure(creature, action);
+        break;
+      default:
+        // feedMeal / play : gains simples
+        updated = applyGains(creature, action);
+    }
+    next = { ...next, [key]: updated };
   } else if (action === 'tickle') {
     // Les guilis ne donnent du bonheur qu'à ChatChoux (le hibou).
     next = { ...next, owl: applyGains(state.owl, action) };
