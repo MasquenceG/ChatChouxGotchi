@@ -1,0 +1,17 @@
+# Debug local uniquement. Lance Vite dans un conteneur Node (aucun Node requis sur l'hôte).
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      # Monte le code source pour le hot reload...
+      - ../:/app
+      # ...mais garde node_modules du conteneur (évite les conflits d'OS).
+      - /app/node_modules
+    environment:
+      # Nécessaire pour le hot reload sous Docker/Windows.
+      - CHOKIDAR_USEPOLLING=true
+    command: npm run dev

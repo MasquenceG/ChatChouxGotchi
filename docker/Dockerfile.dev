@@ -1,0 +1,14 @@
+# Image de développement uniquement (debug local).
+# N'est jamais utilisée pour le build de production / le déploiement Azure.
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Installe les dépendances en couche séparée pour profiter du cache.
+COPY package.json package-lock.json* ./
+RUN npm install
+
+# Le code source est monté en volume via docker-compose (hot reload).
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]

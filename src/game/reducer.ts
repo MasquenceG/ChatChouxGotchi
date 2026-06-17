@@ -1,0 +1,187 @@
+/**
+ * Logique pure du jeu. Aucun effet de bord : entrée = (state, action), sortie = state.
+ * Cela rend la logique testable et déterministe.
+ */
+
+import {
+  ACTION_COOLDOWN_MS,
+  ACTION_LOVE_GAIN,
+  ACTION_STAT_GAINS,
+  CREATURE_META,
+  DECAY_PER_SECOND,
+  LOVE_DRIFT_PER_SECOND,
+  MAX_OFFLINE_MS,
+  SAVE_VERSION,
+  SLEEP_ENERGY_REGEN_PER_SECOND,
+  SLEEP_HAPPINESS_DECAY_FACTOR,
+  STAT_MAX,
+  STAT_MIN,
+} from '@/game/config';
+import type {
+  ActionTarget,
+  Creature,
+  CreatureId,
+  CreatureStats,
+  GameActionType,
+  GameDispatchAction,
+  GameState,
+  StatKey,
+} from '@/types/game';
+
+/** Borne une valeur dans [STAT_MIN, STAT_MAX]. */
+const clamp = (value: number): number =>
+  Math.max(STAT_MIN, Math.min(STAT_MAX, value));
+
+const makeCreature = (id: CreatureId): Creature => ({
+  id,
+  name: CREATURE_META[id].name,
+  emoji: CREATURE_META[id].emoji,
+  asleep: false,
+  stats: { hunger: 80, energy: 80, happiness: 80 },
+});
+
+/** État de départ d'une nouvelle partie. */
+export const createInitialState = (now: number = Date.now()): GameState => ({
+  version: SAVE_VERSION,
+  hedgehog: makeCreature('hedgehog'),
+  owl: makeCreature('owl'),
+  love: 50,
+  lastTick: now,
+  cooldowns: {},
+});
+
+const STAT_KEYS: StatKey[] = ['hunger', 'energy', 'happiness'];
+
+/** Applique le decay temporel à un personnage sur `seconds` secondes. */
+const decayCreature = (creature: Creature, seconds: number): Creature => {
+  const next: CreatureStats = { ...creature.stats };
+
+  for (const key of STAT_KEYS) {
+    if (creature.asleep && key === 'energy') {
+      next.energy = clamp(next.energy + SLEEP_ENERGY_REGEN_PER_SECOND * seconds);
+      continue;
+    }
+    const factor =
+      creature.asleep && key === 'happiness' ? SLEEP_HAPPINESS_DECAY_FACTOR : 1;
+    next[key] = clamp(next[key] - DECAY_PER_SECOND[key] * factor * seconds);
+  }
+
+  // Réveil automatique quand l'énergie est pleine.
+  const asleep = creature.asleep && next.energy < STAT_MAX;
+  return { ...creature, stats: next, asleep };
+};
+
+/** Moyenne du bien-être d'un personnage (0..100). */
+const wellbeing = (c: Creature): number =>
+  (c.stats.hunger + c.stats.energy + c.stats.happiness) / 3;
+
+/** Fait dériver l'amour vers le bien-être moyen du couple. */
+const driftLove = (state: GameState, seconds: number): number => {
+  const target = (wellbeing(state.hedgehog) + wellbeing(state.owl)) / 2;
+  const delta = (target - state.love) * Math.min(1, LOVE_DRIFT_PER_SECOND * seconds);
+  return clamp(state.love + delta);
+};
+
+/** TICK : applique le temps écoulé (gère aussi le rattrapage offline). */
+const applyTick = (state: GameState, now: number): GameState => {
+  const elapsedMs = Math.min(MAX_OFFLINE_MS, Math.max(0, now - state.lastTick));
+  if (elapsedMs <= 0) return state;
+  const seconds = elapsedMs / 1000;
+
+  return {
+    ...state,
+    hedgehog: decayCreature(state.hedgehog, seconds),
+    owl: decayCreature(state.owl, seconds),
+    love: driftLove(state, seconds),
+    lastTick: now,
+  };
+};
+
+const isOnCooldown = (
+  state: GameState,
+  action: GameActionType,
+  now: number,
+): boolean => (state.cooldowns[action] ?? 0) > now;
+
+const withCooldown = (
+  state: GameState,
+  action: GameActionType,
+  now: number,
+): GameState['cooldowns'] => {
+  const ms = ACTION_COOLDOWN_MS[action];
+  if (!ms) return state.cooldowns;
+  return { ...state.cooldowns, [action]: now + ms };
+};
+
+/** Applique les gains de stats d'une action à un personnage. */
+const applyGains = (creature: Creature, action: GameActionType): Creature => {
+  const gains = ACTION_STAT_GAINS[action];
+  if (!gains) return creature;
+  const next: CreatureStats = { ...creature.stats };
+  for (const key of STAT_KEYS) {
+    const g = gains[key];
+    if (g !== undefined) next[key] = clamp(next[key] + g);
+  }
+  return { ...creature, stats: next };
+};
+
+/** Bascule l'état de sommeil d'un personnage. */
+const toggleSleep = (creature: Creature): Creature => ({
+  ...creature,
+  asleep: !creature.asleep,
+});
+
+const creatureKey = (id: CreatureId): 'hedgehog' | 'owl' => id;
+
+/** ACTION : applique l'effet d'une action joueur. */
+const applyAction = (
+  state: GameState,
+  action: GameActionType,
+  target: ActionTarget,
+  now: number,
+): GameState => {
+  if (isOnCooldown(state, action, now)) return state;
+
+  let next: GameState = { ...state };
+
+  if (action === 'sleep' && target !== 'couple') {
+    const key = creatureKey(target);
+    next = { ...next, [key]: toggleSleep(state[key]) };
+  } else if (target !== 'couple') {
+    // feed / play / tickle ciblant un personnage individuel
+    const key = creatureKey(target);
+    next = { ...next, [key]: applyGains(state[key], action) };
+  } else {
+    // Action de couple (tickle / cuddle) : touche les deux.
+    next = {
+      ...next,
+      hedgehog: applyGains(state.hedgehog, action),
+      owl: applyGains(state.owl, action),
+    };
+  }
+
+  next.love = clamp(next.love + (ACTION_LOVE_GAIN[action] ?? 0));
+  next.cooldowns = withCooldown(state, action, now);
+  return next;
+};
+
+export const gameReducer = (
+  state: GameState,
+  action: GameDispatchAction,
+): GameState => {
+  switch (action.type) {
+    case 'TICK':
+      return applyTick(state, action.now);
+    case 'ACTION': {
+      // On applique d'abord le temps écoulé pour que l'action parte d'un état à jour.
+      const ticked = applyTick(state, action.now);
+      return applyAction(ticked, action.action, action.target, action.now);
+    }
+    case 'HYDRATE':
+      return applyTick(action.state, Date.now());
+    case 'RESET':
+      return createInitialState();
+    default:
+      return state;
+  }
+};

@@ -1,0 +1,58 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/animations' as *;
+@use '../abstracts/mixins' as *;
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: $color-love-soft;
+  color: $color-text;
+  box-shadow: 0 3px 0 rgba(93, 68, 86, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(93, 68, 86, 0.12);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--play { background: #cde7ff; }
+  &--feed { background: #ffe6b3; }
+  &--sleep { background: #e3dcff; }
+  &--tickle { background: #ffd6e7; }
+
+  &--cuddle {
+    background: $color-love;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &--ghost {
+    background: transparent;
+    box-shadow: none;
+    color: $color-muted;
+    text-decoration: underline;
+  }
+
+  &__cooldown {
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.12);
+    padding: 0 0.4rem;
+    border-radius: 999px;
+  }
+}

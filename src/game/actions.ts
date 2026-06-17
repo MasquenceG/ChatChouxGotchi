@@ -1,0 +1,35 @@
+/** Action creators typés pour le reducer. */
+
+import type {
+  ActionTarget,
+  CreatureId,
+  GameActionType,
+  GameDispatchAction,
+  GameState,
+} from '@/types/game';
+
+export const doAction = (
+  action: GameActionType,
+  target: ActionTarget,
+  now: number = Date.now(),
+): GameDispatchAction => ({ type: 'ACTION', action, target, now });
+
+export const tick = (now: number = Date.now()): GameDispatchAction => ({
+  type: 'TICK',
+  now,
+});
+
+export const reset = (): GameDispatchAction => ({ type: 'RESET' });
+
+export const hydrate = (state: GameState): GameDispatchAction => ({
+  type: 'HYDRATE',
+  state,
+});
+
+/** Helpers d'intention pour l'UI (lisibilité). */
+export const feed = (who: CreatureId, now?: number) => doAction('feed', who, now);
+export const toggleSleep = (who: CreatureId, now?: number) =>
+  doAction('sleep', who, now);
+export const play = (who: CreatureId, now?: number) => doAction('play', who, now);
+export const tickle = (now?: number) => doAction('tickle', 'couple', now);
+export const cuddle = (now?: number) => doAction('cuddle', 'couple', now);

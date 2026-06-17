@@ -1,0 +1,82 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+@use '../abstracts/animations' as *;
+
+.game {
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  transition: filter 0.4s ease;
+
+  // Écran tamisé pendant "crac crac".
+  &[data-hearts] {
+    filter: brightness(0.92) saturate(1.1);
+  }
+
+  &__header {
+    text-align: center;
+  }
+
+  &__title {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    font-weight: 800;
+    color: $color-love;
+    letter-spacing: -0.5px;
+  }
+
+  &__title-accent {
+    color: $color-owl;
+  }
+
+  &__subtitle {
+    color: $color-muted;
+    font-weight: 600;
+  }
+
+  &__couple {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+
+    @include from-tablet {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__heart {
+    @include flex-center;
+    font-size: 1.8rem;
+    @include animatable {
+      animation: pop 1.6s ease-in-out infinite;
+    }
+  }
+
+  &__footer {
+    text-align: center;
+  }
+}
+
+// Pluie de cœurs (crac crac).
+.hearts-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+
+  &__heart {
+    position: absolute;
+    bottom: 12%;
+    left: calc(8% + (var(--i) * 7%));
+    font-size: 1.8rem;
+    @include animatable {
+      animation: float-up 1.8s ease-in forwards;
+      animation-delay: calc(var(--i) * 60ms);
+    }
+  }
+}

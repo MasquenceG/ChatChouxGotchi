@@ -1,0 +1,37 @@
+@use '../abstracts/variables' as *;
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+
+  &__label {
+    color: $color-muted;
+    font-weight: 600;
+  }
+
+  &__track {
+    height: 12px;
+    background: #f0e6ee;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease, background-color 0.4s ease;
+
+    &[data-level='high'] { background: $color-stat-high; }
+    &[data-level='mid'] { background: $color-stat-mid; }
+    &[data-level='low'] { background: $color-stat-low; }
+  }
+
+  &__value {
+    text-align: right;
+    font-weight: 700;
+    color: $color-text;
+  }
+}

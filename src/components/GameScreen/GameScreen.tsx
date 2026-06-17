@@ -1,0 +1,57 @@
+import { useCallback, useState } from 'react';
+
+import { ActionBar } from '@/components/ActionBar/ActionBar';
+import { CreatureCard } from '@/components/Creature/Creature';
+import { LoveMeter } from '@/components/LoveMeter/LoveMeter';
+import { useGame } from '@/hooks/useGame';
+
+/** Écran principal du jeu : les deux personnages, l'amour du couple, les actions. */
+export function GameScreen(): JSX.Element {
+  const { reset } = useGame();
+  const [hearts, setHearts] = useState(false);
+
+  // Effet visuel "crac crac" : écran tamisé + pluie de cœurs.
+  const handleCuddleEffect = useCallback(() => {
+    setHearts(true);
+    window.setTimeout(() => setHearts(false), 1800);
+  }, []);
+
+  return (
+    <main className="game" data-hearts={hearts || undefined}>
+      <header className="game__header">
+        <h1 className="game__title">
+          ChatChoux<span className="game__title-accent">Gotchi</span>
+        </h1>
+        <p className="game__subtitle">Prends soin de Choux 🦔 &amp; Chouette 🦉</p>
+      </header>
+
+      <LoveMeter />
+
+      <div className="game__couple">
+        <CreatureCard id="hedgehog" />
+        <div className="game__heart" aria-hidden="true">
+          💞
+        </div>
+        <CreatureCard id="owl" />
+      </div>
+
+      <ActionBar onCuddleEffect={handleCuddleEffect} />
+
+      <footer className="game__footer">
+        <button type="button" className="btn btn--ghost" onClick={reset}>
+          ↺ Recommencer
+        </button>
+      </footer>
+
+      {hearts && (
+        <div className="hearts-overlay" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} className="hearts-overlay__heart" style={{ '--i': i } as React.CSSProperties}>
+              {i % 2 ? '💖' : '💗'}
+            </span>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

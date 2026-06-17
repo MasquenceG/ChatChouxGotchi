@@ -1,0 +1,15 @@
+// Architecture 7-1 simplifiée.
+// abstracts -> base -> layout -> components
+
+@use 'abstracts/animations';
+
+@use 'base/reset';
+@use 'base/base';
+
+@use 'layout/game';
+
+@use 'components/buttons';
+@use 'components/stat-bar';
+@use 'components/creature';
+@use 'components/love-meter';
+@use 'components/action-bar';

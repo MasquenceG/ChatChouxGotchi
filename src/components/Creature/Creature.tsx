@@ -1,0 +1,72 @@
+import { Hedgehog } from '@/assets/creatures/Hedgehog';
+import { Owl } from '@/assets/creatures/Owl';
+import { StatBar } from '@/components/StatBar/StatBar';
+import { useCreatureStats } from '@/hooks/useCreatureStats';
+import { useGame } from '@/hooks/useGame';
+import type { CreatureId } from '@/types/game';
+
+interface CreatureCardProps {
+  id: CreatureId;
+}
+
+/** Carte d'un personnage : avatar SVG animé, ses barres de stats, ses actions perso. */
+export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
+  const { creature, mood, bars, needsAttention } = useCreatureStats(id);
+  const { feed, play, toggleSleep } = useGame();
+
+  const Avatar = id === 'hedgehog' ? Hedgehog : Owl;
+
+  return (
+    <section
+      className="creature"
+      data-mood={mood}
+      data-attention={needsAttention || undefined}
+      aria-label={creature.name}
+    >
+      <div className="creature__avatar">
+        <Avatar mood={mood} className="creature__svg" />
+        {needsAttention && (
+          <span className="creature__alert" aria-hidden="true">
+            ❗
+          </span>
+        )}
+      </div>
+
+      <h2 className="creature__name">
+        {creature.emoji} {creature.name}
+      </h2>
+
+      <div className="creature__stats">
+        {bars.map((bar) => (
+          <StatBar key={bar.key} statKey={bar.key} label={bar.label} value={bar.value} />
+        ))}
+      </div>
+
+      <div className="creature__actions">
+        <button
+          type="button"
+          className="btn btn--feed"
+          onClick={() => feed(id)}
+          disabled={creature.asleep}
+        >
+          🍎 Nourrir
+        </button>
+        <button
+          type="button"
+          className="btn btn--play"
+          onClick={() => play(id)}
+          disabled={creature.asleep}
+        >
+          🎾 Jouer
+        </button>
+        <button
+          type="button"
+          className="btn btn--sleep"
+          onClick={() => toggleSleep(id)}
+        >
+          {creature.asleep ? '☀️ Réveiller' : '😴 Dormir'}
+        </button>
+      </div>
+    </section>
+  );
+}

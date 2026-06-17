@@ -1,0 +1,77 @@
+# =============================================================================
+# Pipeline INFRA — provisionne la Static Web App ChatChouxGotchi via Bicep.
+# À exécuter une fois (ou quand l'infra change). Idempotent (mode incremental).
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/**
+      - pipelines/infra-pipeline.yml
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  # ⚙️ À ADAPTER : nom de la service connection ARM dans Azure DevOps
+  # (Project settings > Service connections).
+  azureServiceConnection: 'sc-azure-minisites'
+  resourceGroup: 'rg-minisites'
+  location: 'westeurope'
+  staticWebAppName: 'swa-chatchouxgotchi'
+
+stages:
+  - stage: ProvisionInfra
+    displayName: 'Provision Static Web App (Bicep)'
+    jobs:
+      - job: Deploy
+        displayName: 'az deployment group create'
+        steps:
+          - checkout: self
+
+          - task: AzureCLI@2
+            displayName: 'Lint & valider le Bicep'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                az bicep install
+                az bicep build --file infra/static-web-app.bicep
+                az deployment group validate \
+                  --resource-group "$(resourceGroup)" \
+                  --template-file infra/static-web-app.bicep \
+                  --parameters infra/static-web-app.bicepparam
+
+          - task: AzureCLI@2
+            displayName: 'Déployer la Static Web App'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                az deployment group create \
+                  --resource-group "$(resourceGroup)" \
+                  --name "deploy-chatchouxgotchi-$(Build.BuildId)" \
+                  --template-file infra/static-web-app.bicep \
+                  --parameters infra/static-web-app.bicepparam \
+                  --mode Incremental
+
+          - task: AzureCLI@2
+            displayName: 'Afficher le hostname'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                HOST=$(az staticwebapp show \
+                  --name "$(staticWebAppName)" \
+                  --resource-group "$(resourceGroup)" \
+                  --query "defaultHostname" -o tsv)
+                echo "Static Web App disponible sur : https://$HOST"

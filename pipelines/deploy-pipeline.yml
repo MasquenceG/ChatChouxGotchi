@@ -1,0 +1,63 @@
+# =============================================================================
+# Pipeline DEPLOY — build l'app React (Vite) et la déploie sur la Static Web App
+# existante ChatChouxGotchi. Le build est délégué à Oryx (côté Static Web Apps).
+# Prérequis : la pipeline Infra a déjà créé "swa-chatchouxgotchi".
+# =============================================================================
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - infra/**
+      - pipelines/infra-pipeline.yml
+      - docker/**
+      - README.md
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  # ⚙️ À ADAPTER : même service connection ARM que la pipeline Infra.
+  azureServiceConnection: 'sc-azure-minisites'
+  resourceGroup: 'rg-minisites'
+  staticWebAppName: 'swa-chatchouxgotchi'
+
+stages:
+  - stage: BuildAndDeploy
+    displayName: 'Build (Oryx) & Deploy'
+    jobs:
+      - job: Deploy
+        displayName: 'Déployer sur Static Web App'
+        steps:
+          - checkout: self
+
+          # Récupère le deployment token de la SWA existante (pas de secret à gérer).
+          - task: AzureCLI@2
+            displayName: 'Récupérer le deployment token'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                TOKEN=$(az staticwebapp secrets list \
+                  --name "$(staticWebAppName)" \
+                  --resource-group "$(resourceGroup)" \
+                  --query "properties.apiKey" -o tsv)
+                # Marque la variable comme secrète et la rend disponible aux tâches suivantes.
+                echo "##vso[task.setvariable variable=swaDeploymentToken;issecret=true]$TOKEN"
+
+          # Build via Oryx + upload. app_location = racine, output = dist (Vite).
+          - task: AzureStaticWebApp@0
+            displayName: 'Build & déployer (Oryx)'
+            inputs:
+              app_location: '/'
+              output_location: 'dist'
+              # Pas d'API : c'est un site purement statique.
+              skip_api_build: true
+              azure_static_web_apps_api_token: $(swaDeploymentToken)
+            env:
+              # Vite a besoin que le build produise dans "dist" (défaut) — Oryx exécute `npm run build`.
+              NODE_VERSION: '20'

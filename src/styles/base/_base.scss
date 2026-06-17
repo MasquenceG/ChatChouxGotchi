@@ -1,0 +1,14 @@
+@use '../abstracts/variables' as *;
+
+body {
+  font-family: 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: $color-text;
+  background: linear-gradient(160deg, $color-bg 0%, $color-bg-2 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2 {
+  line-height: 1.1;
+}

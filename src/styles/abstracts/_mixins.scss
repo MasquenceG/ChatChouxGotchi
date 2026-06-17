@@ -1,0 +1,29 @@
+@use 'variables' as *;
+
+// Carte de surface arrondie.
+@mixin card {
+  background: $color-surface;
+  border-radius: $radius;
+  box-shadow: $shadow-card;
+}
+
+// Centre flex.
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Au-delà de la tablette.
+@mixin from-tablet {
+  @media (min-width: $breakpoint-tablet) {
+    @content;
+  }
+}
+
+// Respecte la préférence "moins d'animations".
+@mixin animatable {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
