@@ -6,6 +6,12 @@
 /** Identifiant des deux personnages. */
 export type CreatureId = 'hedgehog' | 'owl';
 
+/** Stades de vie d'un personnage. */
+export type LifeStage = 'egg' | 'baby' | 'child' | 'adult';
+
+/** Variantes d'apparence adulte (selon la qualité des soins reçus). */
+export type AdultVariant = 'A' | 'B' | 'C';
+
 /** Les stats individuelles d'un personnage. Valeurs bornées 0..100. */
 export interface CreatureStats {
   /** Faim : 100 = repu, 0 = affamé. */
@@ -42,6 +48,14 @@ export interface Creature {
   asleep: boolean;
   /** Maux passagers (saleté, maladie). */
   ailment: Ailment;
+  /** Stade de vie courant. */
+  stage: LifeStage;
+  /** Timestamp (ms) d'entrée dans le stade courant (évolution temporelle). */
+  stageSince: number;
+  /** Bonheur moyen cumulé (moyenne mobile) — détermine la variante adulte. */
+  happinessAccum: number;
+  /** Variante d'apparence une fois adulte (null avant). */
+  adultVariant: AdultVariant | null;
 }
 
 /** Toutes les actions déclenchables par le joueur. */

@@ -21,8 +21,10 @@ import {
   SLEEP_HAPPINESS_DECAY_FACTOR,
   STAT_MAX,
   STAT_MIN,
+  TICK_INTERVAL_MS,
 } from '@/game/config';
 import { freshAilment, isSick, rollAilments } from '@/game/ailments';
+import { accumulateHappiness, advanceStage, stageDecayMultiplier } from '@/game/stages';
 import type {
   ActionTarget,
   Creature,
@@ -39,20 +41,24 @@ import type {
 const clamp = (value: number): number =>
   Math.max(STAT_MIN, Math.min(STAT_MAX, value));
 
-const makeCreature = (id: CreatureId): Creature => ({
+const makeCreature = (id: CreatureId, now: number): Creature => ({
   id,
   name: CREATURE_META[id].name,
   emoji: CREATURE_META[id].emoji,
   asleep: false,
   stats: { hunger: 80, energy: 80, happiness: 80, health: 100 },
   ailment: freshAilment(),
+  stage: 'egg',
+  stageSince: now,
+  happinessAccum: 80,
+  adultVariant: null,
 });
 
 /** État de départ d'une nouvelle partie. */
 export const createInitialState = (now: number = Date.now()): GameState => ({
   version: SAVE_VERSION,
-  hedgehog: makeCreature('hedgehog'),
-  owl: makeCreature('owl'),
+  hedgehog: makeCreature('hedgehog', now),
+  owl: makeCreature('owl', now),
   love: 50,
   lastTick: now,
   cooldowns: {},
@@ -62,6 +68,11 @@ const STAT_KEYS: StatKey[] = ['hunger', 'energy', 'happiness', 'health'];
 
 /** Applique le decay temporel à un personnage sur `seconds` secondes. */
 const decayCreature = (creature: Creature, seconds: number): Creature => {
+  const stageMult = stageDecayMultiplier(creature.stage);
+
+  // L'œuf (multiplicateur 0) ne décline pas : on le laisse intact.
+  if (stageMult === 0) return creature;
+
   const next: CreatureStats = { ...creature.stats };
 
   for (const key of STAT_KEYS) {
@@ -70,7 +81,8 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
       continue;
     }
     const factor =
-      creature.asleep && key === 'happiness' ? SLEEP_HAPPINESS_DECAY_FACTOR : 1;
+      (creature.asleep && key === 'happiness' ? SLEEP_HAPPINESS_DECAY_FACTOR : 1) *
+      stageMult;
     next[key] = clamp(next[key] - DECAY_PER_SECOND[key] * factor * seconds);
   }
 
@@ -113,11 +125,34 @@ const driftLove = (state: GameState, seconds: number): number => {
   return clamp(state.love + delta);
 };
 
-/** Applique decay + tirage des maux à un personnage. */
-const tickCreature = (creature: Creature, seconds: number, rng: Rng): Creature => {
+/** Applique decay + maux + évolution de stade + bonheur cumulé à un personnage. */
+const tickCreature = (
+  creature: Creature,
+  seconds: number,
+  now: number,
+  rng: Rng,
+): Creature => {
   const decayed = decayCreature(creature, seconds);
   const ailment = rollAilments(decayed, seconds, rng);
-  return ailment === decayed.ailment ? decayed : { ...decayed, ailment };
+  const withAilment =
+    ailment === decayed.ailment ? decayed : { ...decayed, ailment };
+
+  // Bonheur cumulé (sert au choix de variante adulte) — figé une fois adulte.
+  const ticks = (seconds * 1000) / TICK_INTERVAL_MS;
+  const happinessAccum =
+    withAilment.stage === 'adult'
+      ? withAilment.happinessAccum
+      : accumulateHappiness(
+          withAilment.happinessAccum,
+          withAilment.stats.happiness,
+          ticks,
+        );
+  const accrued =
+    happinessAccum === withAilment.happinessAccum
+      ? withAilment
+      : { ...withAilment, happinessAccum };
+
+  return advanceStage(accrued, now);
 };
 
 /** TICK : applique le temps écoulé (gère aussi le rattrapage offline). */
@@ -128,8 +163,8 @@ const applyTick = (state: GameState, now: number, rng: Rng = Math.random): GameS
 
   return {
     ...state,
-    hedgehog: tickCreature(state.hedgehog, seconds, rng),
-    owl: tickCreature(state.owl, seconds, rng),
+    hedgehog: tickCreature(state.hedgehog, seconds, now, rng),
+    owl: tickCreature(state.owl, seconds, now, rng),
     love: driftLove(state, seconds),
     lastTick: now,
   };

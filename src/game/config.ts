@@ -3,10 +3,16 @@
  * Toutes les durées sont en millisecondes, toutes les stats en points (0..100).
  */
 
-import type { CreatureId, GameActionType, StatKey } from '@/types/game';
+import type {
+  AdultVariant,
+  CreatureId,
+  GameActionType,
+  LifeStage,
+  StatKey,
+} from '@/types/game';
 
-export const SAVE_VERSION = 3;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v3';
+export const SAVE_VERSION = 4;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v4';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -98,3 +104,35 @@ export const CREATURE_META: Record<CreatureId, { name: string; emoji: string }> 
   hedgehog: { name: 'Choupisson', emoji: '🦔' },
   owl: { name: 'ChatChoux', emoji: '🦉' },
 };
+
+// --- Cycle de vie & évolution ----------------------------------------------
+
+/** Durée passée dans chaque stade avant de passer au suivant (ms).
+ *  `adult` = stade final (pas de durée). Rythme « démo-friendly » en heures. */
+export const STAGE_DURATIONS_MS: Record<Exclude<LifeStage, 'adult'>, number> = {
+  egg: 10 * 60 * 1000, // ~10 min avant l'éclosion
+  baby: 2 * 60 * 60 * 1000, // ~2 h
+  child: 6 * 60 * 60 * 1000, // ~6 h
+};
+
+/** Ordre des stades pour la progression. */
+export const STAGE_ORDER: LifeStage[] = ['egg', 'baby', 'child', 'adult'];
+
+/** Le decay est plus rapide au stade bébé (plus fragile / demande d'attention). */
+export const STAGE_DECAY_MULTIPLIER: Record<LifeStage, number> = {
+  egg: 0, // l'œuf ne décline pas
+  baby: 1.6,
+  child: 1.15,
+  adult: 1,
+};
+
+/** Seuils de bonheur cumulé (à l'âge adulte) déterminant la variante.
+ *  >= bon ⇒ A (épanoui) ; >= moyen ⇒ B ; sinon ⇒ C. */
+export const ADULT_VARIANT_THRESHOLDS: { variant: AdultVariant; minHappiness: number }[] = [
+  { variant: 'A', minHappiness: 70 },
+  { variant: 'B', minHappiness: 45 },
+  { variant: 'C', minHappiness: 0 },
+];
+
+/** Constante de lissage de la moyenne mobile du bonheur cumulé (par tick). */
+export const HAPPINESS_ACCUM_ALPHA = 0.02;

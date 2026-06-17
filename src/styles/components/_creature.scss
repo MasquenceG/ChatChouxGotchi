@@ -90,6 +90,45 @@
   &__name {
     font-size: 1.15rem;
     font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__stage {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-love;
+    background: $color-love-soft;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  &__hatching {
+    color: $color-muted;
+    font-weight: 600;
+    text-align: center;
+    @include animatable {
+      animation: pulse-alert 1.6s ease-in-out infinite;
+    }
+  }
+
+  // Tailles d'avatar par stade (l'œuf et le bébé sont plus petits).
+  &[data-stage='egg'] .creature__svg,
+  &[data-stage='baby'] .creature__svg {
+    transform: scale(0.82);
+  }
+  &[data-stage='child'] .creature__svg {
+    transform: scale(0.92);
+  }
+
+  // L'œuf se balance doucement plutôt que de sauter.
+  &[data-stage='egg'] .creature__svg {
+    @include animatable {
+      animation: wiggle 2.6s ease-in-out infinite;
+    }
   }
 
   &__stats {

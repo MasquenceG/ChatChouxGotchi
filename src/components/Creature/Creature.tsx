@@ -1,13 +1,19 @@
-import { Hedgehog } from '@/assets/creatures/Hedgehog';
-import { Owl } from '@/assets/creatures/Owl';
+import { CreatureSprite } from '@/assets/creatures/CreatureSprite';
 import { StatBar } from '@/components/StatBar/StatBar';
 import { useCreatureStats } from '@/hooks/useCreatureStats';
 import { useGame } from '@/hooks/useGame';
-import type { CreatureId } from '@/types/game';
+import type { CreatureId, LifeStage } from '@/types/game';
 
 interface CreatureCardProps {
   id: CreatureId;
 }
+
+const STAGE_LABEL: Record<LifeStage, string> = {
+  egg: 'Œuf',
+  baby: 'Bébé',
+  child: 'Jeune',
+  adult: 'Adulte',
+};
 
 /** Carte d'un personnage : avatar SVG animé, ses barres de stats, ses actions perso. */
 export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
@@ -15,17 +21,24 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
     useCreatureStats(id);
   const { feed, play, toggleSleep, clean, heal } = useGame();
 
-  const Avatar = id === 'hedgehog' ? Hedgehog : Owl;
+  const isEgg = creature.stage === 'egg';
 
   return (
     <section
       className="creature"
       data-mood={mood}
+      data-stage={creature.stage}
       data-attention={needsAttention || undefined}
       aria-label={creature.name}
     >
       <div className="creature__avatar">
-        <Avatar mood={mood} className="creature__svg" />
+        <CreatureSprite
+          id={id}
+          stage={creature.stage}
+          variant={creature.adultVariant}
+          mood={mood}
+          className="creature__svg"
+        />
         {needsAttention && (
           <span className="creature__alert" aria-hidden="true">
             ❗
@@ -47,14 +60,25 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
 
       <h2 className="creature__name">
         {creature.emoji} {creature.name}
+        <span className="creature__stage">{STAGE_LABEL[creature.stage]}</span>
       </h2>
 
-      <div className="creature__stats">
-        {bars.map((bar) => (
-          <StatBar key={bar.key} statKey={bar.key} label={bar.label} value={bar.value} />
-        ))}
-      </div>
+      {isEgg ? (
+        <p className="creature__hatching">🥚 L'œuf va bientôt éclore…</p>
+      ) : (
+        <div className="creature__stats">
+          {bars.map((bar) => (
+            <StatBar
+              key={bar.key}
+              statKey={bar.key}
+              label={bar.label}
+              value={bar.value}
+            />
+          ))}
+        </div>
+      )}
 
+      {!isEgg && (
       <div className="creature__actions">
         <button
           type="button"
@@ -100,6 +124,7 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
           </button>
         )}
       </div>
+      )}
     </section>
   );
 }
