@@ -20,22 +20,30 @@ l'état est en `localStorage`.
 | 😊 Bonheur | Se vide en ~3,5 h. Jouer, féliciter, réconforter. |
 | ❤️ Santé | Baisse lentement (~10 h). Accélère si faim/énergie au plancher. Guérir les maladies. |
 
-La stat de **couple** — l'**amour** (0–100) — évolue via les actions communes et dérive doucement avec le bien-être global.
+La stat de **couple** — l'**amour** (0–100) — évolue via les activités communes et dérive doucement avec le bien-être global.
+
+### Sommeil
+
+Quand un personnage dort, seule l'énergie remonte. La faim et le bonheur déclinent très lentement (×0.15) — **ils passent la nuit sans drame**.
 
 ### Cycle de vie
 
 Chaque personnage naît sous forme d'œuf et évolue avec le temps :
 
 ```
-🥚 Œuf  →  👶 Bébé (~2 h)  →  🧒 Enfant (~6 h)  →  🧑 Adulte
+🥚 Œuf (~10 min)  →  👶 Bébé (~2 h)  →  🧒 Jeune (~6 h)  →  🎓 Étudiant ESIGELEC  →  🧑 Adulte
 ```
 
-Au passage adulte, **3 variantes visuelles** selon le bonheur cumulé :
-- **A** (épanoui) — bonheur moyen ≥ 70
-- **B** (serein) — bonheur moyen ≥ 45
-- **C** (mélancolique) — en-dessous
-
-> L'œuf ne se dégrade pas ; le bébé est plus fragile (decay ×1.6).
+- **Œuf** : ne se dégrade pas, attend patiemment.
+- **Bébé** : plus fragile (decay ×1.6).
+- **Jeune** : decay modéré (×1.15).
+- **Étudiant ESIGELEC** : stade spécial — pas de durée fixe. Pour passer adulte, il faut accomplir au moins **une action de déblocage** :
+  - 🏫 **Aller à l'ESIGELEC** (+santé, −énergie) — l'effort des études
+  - 🌱 **Jouer à Stardew Valley** (+bonheur, −énergie) — l'équilibre étudiant
+- **Adulte** : stade final, **3 variantes visuelles** selon le bonheur cumulé pendant la croissance :
+  - **A** (épanoui) — bonheur moyen ≥ 70
+  - **B** (serein) — bonheur moyen ≥ 45
+  - **C** (mélancolique) — en dessous
 
 ### Soins individuels
 
@@ -43,26 +51,34 @@ Au passage adulte, **3 variantes visuelles** selon le bonheur cumulé :
 |--------|-------|
 | 🍽️ Repas | +35 faim, +4 bonheur, +3 santé |
 | 🍬 Friandise | +18 bonheur, +8 faim — mais abus (>3 en 10 min) → santé baisse |
-| 😴 Dodo | Met en veille : énergie remonte × régénération, bonheur décline moins vite |
+| 😴 Dodo / ☀️ Réveil | Bascule le sommeil : énergie remonte, faim et bonheur déclinent ×0.15 |
 | 🎾 Jouer | +25 bonheur, −10 énergie, −5 faim |
 | 🚿 Nettoyer | Enlève la saleté, +8 bonheur |
 | 💊 Soigner | Réduit les doses de maladie (3 doses pour guérir) |
 | 🌟 Féliciter | +15 bonheur (cooldown 5 s) |
 | 🤗 Réconforter | +12 bonheur, +4 énergie — réveille d'une déprime ou rappelle d'un départ en vacances |
+| 🏫 Aller à l'ESIGELEC | +5 santé, +8 bonheur, −15 énergie *(stade étudiant uniquement — débloque adulte)* |
+| 🌱 Jouer à Stardew | +30 bonheur, −8 énergie *(stade étudiant uniquement — débloque adulte)* |
 
 ### Maux passagers
 
-- **Saleté** 🟫 : apparaît aléatoirement (~1/h). Pénalise le bonheur. Nettoyer pour l'enlever.
+- **Saleté** 💩 : apparaît aléatoirement (~1/h). Pénalise le bonheur. Nettoyer pour l'enlever.
 - **Maladie** 🤒 : apparaît plus rarement (~1/4 h), davantage si la santé est basse. Accélère le decay de santé et réduit l'efficacité des soins. Nécessite 3 doses de soin.
 
-### Actions de couple (déblocables)
+### Activités du couple 💞 (déblocables)
 
-Le couple se forme automatiquement quand les **deux personnages sont adultes**. Jusqu'à là, les actions communes sont verrouillées.
+Le couple se forme automatiquement quand les **deux personnages sont adultes**. Jusqu'ici, le bouton d'activités reste verrouillé.
 
-| Action | Effet |
-|--------|-------|
-| 😄 Jouer ensemble | +18 bonheur chacun, −8 énergie, +12 amour |
-| 💞 Câlin (crac crac) | +20 amour, animation cœurs 💖 |
+Une fois établi, un **menu modal dédié** ouvre toutes les activités :
+
+| Activité | Effet |
+|----------|-------|
+| 🍽️ Sortie resto | +28 bonheur × 2, +30 faim × 2, +18 amour |
+| 🌳 Activité ensemble | +35 bonheur × 2, +22 amour |
+| 🎬 Soirée film | +22 bonheur × 2, +8 énergie × 2, +14 amour |
+| 🪀 Jouer ensemble | +18 bonheur × 2, +12 amour |
+| 🤗 Guilis à ChatChoux | +20 bonheur (ChatChoux uniquement), +10 amour |
+| 💞 Crac crac | +20 amour, pluie de cœurs 💖 |
 
 **Statuts du couple** (selon le niveau d'amour) :
 - 🔒 Verrouillé (pas encore adultes)
@@ -106,12 +122,12 @@ Les stats se dégradent même navigateur fermé. Au retour, le jeu rattrape le t
 ```
 src/
 ├─ assets/creatures/
-│  ├─ stages/           SVG dédiés (Egg, Baby, Child, AdultA/B/C) × 2 persos
+│  ├─ stages/           SVG dédiés (Egg, Baby, Child, Student, AdultA/B/C) × 2 persos
 │  └─ CreatureSprite.tsx  sélecteur (id, stade, variante, humeur) → SVG
 ├─ components/
 │  ├─ Creature/         carte personnage + état
-│  ├─ CareActions/      boutons de soin individuels
-│  ├─ ActionBar/        actions de couple
+│  ├─ CareActions/      boutons de soin individuels (incl. actions étudiantes)
+│  ├─ CoupleMenu/       bouton + modal dédié aux activités du couple
 │  ├─ LoveMeter/        barre d'amour + statut
 │  ├─ Modal/            overlay accessible (focus trap, Échap)
 │  ├─ minigames/        MinigameHost + GuessDirection + MemoryMatch + MinigameBar
@@ -146,21 +162,22 @@ docker compose -f docker/docker-compose.yml down          # arrêter
 
 > Assure-toi que **Docker Desktop est démarré** (moteur Linux) avant de lancer la tâche.
 
+> **Astuce debug** : pour accélérer l'évolution des stades, réduis temporairement `STAGE_DURATIONS_MS` dans [src/game/config.ts](src/game/config.ts).
+
 ---
 
 ## ☁️ Déploiement — Azure Static Web Apps
 
-Deux pipelines Azure DevOps **séparées**, `trigger: none`, dans le resource group `rg-minisites`.
+Deux pipelines Azure DevOps dans le resource group `rg-minisites`.
 
 ### Pipeline Infra — `pipelines/infra-pipeline.yml`
 
-Provisionne la ressource via Bicep (`infra/static-web-app.bicep`), nommée `chatchouxgotchi`.
+`trigger: none`. Provisionne la ressource via Bicep (`infra/static-web-app.bicep`), nommée `chatchouxgotchi`.
 Idempotente (mode incremental). À lancer une fois, puis à chaque changement d'infra.
 
 ### Pipeline Deploy — `pipelines/deploy-pipeline.yml`
 
-Build l'app (délégué à **Oryx**, `output_location: dist`) et la déploie. Le deployment
-token est récupéré automatiquement depuis la ressource (pas de secret à gérer).
+Se déclenche automatiquement sur push `master`. Build l'app (délégué à **Oryx**, `output_location: dist`) et la déploie. Le deployment token est récupéré automatiquement depuis la ressource (pas de secret à gérer).
 
 ### Avant le premier run
 
