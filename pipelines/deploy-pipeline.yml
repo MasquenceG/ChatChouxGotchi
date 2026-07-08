@@ -4,7 +4,15 @@
 # Prérequis : la pipeline Infra a déjà créé "chatchouxgotchi".
 # =============================================================================
 
-trigger: none
+trigger:
+  branches:
+    include:
+      - master
+  paths:
+    exclude:
+      - infra/**
+      - pipelines/infra-deploy.yml
+      - '**/*.md'
 
 pool:
   vmImage: 'ubuntu-latest'
