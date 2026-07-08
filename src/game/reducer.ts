@@ -15,6 +15,7 @@ import {
   LOVE_DRIFT_PER_SECOND,
   LOVE_NEGLECT_PENALTY_PER_SECOND,
   MAX_OFFLINE_MS,
+  SLEEP_HUNGER_DECAY_FACTOR,
   NEGLECT_DEPRESSED_MS,
   NEGLECT_GRUMPY_MS,
   NEGLECT_HAPPINESS_THRESHOLD,
@@ -63,6 +64,7 @@ const makeCreature = (id: CreatureId, now: number): Creature => ({
   happinessAccum: 80,
   adultVariant: null,
   treatGivenAt: [],
+  studentUnlocked: false,
   neglectMs: 0,
   grumpy: false,
   depressed: false,
@@ -109,9 +111,11 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
       next.energy = clamp(next.energy + SLEEP_ENERGY_REGEN_PER_SECOND * seconds);
       continue;
     }
-    const factor =
-      (creature.asleep && key === 'happiness' ? SLEEP_HAPPINESS_DECAY_FACTOR : 1) *
-      stageMult;
+    const sleepFactor =
+      creature.asleep && key === 'happiness' ? SLEEP_HAPPINESS_DECAY_FACTOR
+      : creature.asleep && key === 'hunger' ? SLEEP_HUNGER_DECAY_FACTOR
+      : 1;
+    const factor = sleepFactor * stageMult;
     next[key] = clamp(next[key] - DECAY_PER_SECOND[key] * factor * seconds);
   }
 
@@ -359,6 +363,12 @@ const applyAction = (
       case 'comfort':
         updated = applyReassure(creature, action);
         break;
+      case 'goToESIGELEC':
+      case 'playStardew':
+        // Disponible uniquement au stade étudiant.
+        if (creature.stage !== 'student') return state;
+        updated = { ...applyGains(creature, action), studentUnlocked: true };
+        break;
       default:
         // feedMeal / play : gains simples
         updated = applyGains(creature, action);
@@ -368,7 +378,7 @@ const applyAction = (
     // Les guilis ne donnent du bonheur qu'à ChatChoux (le hibou).
     next = { ...next, owl: applyGains(state.owl, action) };
   } else {
-    // Autres actions de couple (cuddle) : touchent les deux.
+    // Toutes les autres actions de couple touchent les deux.
     next = {
       ...next,
       hedgehog: applyGains(state.hedgehog, action),

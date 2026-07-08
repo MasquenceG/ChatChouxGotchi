@@ -42,9 +42,14 @@ export interface GameContextValue {
   heal: (who: CreatureId) => void;
   praise: (who: CreatureId) => void;
   comfort: (who: CreatureId) => void;
+  goToESIGELEC: (who: CreatureId) => void;
+  playStardew: (who: CreatureId) => void;
   tickle: () => void;
   cuddle: () => void;
   playTogether: () => void;
+  goToRestaurant: () => void;
+  goOnDate: () => void;
+  watchMovie: () => void;
   ackLoveMaxed: () => void;
   ackEvent: (id: string) => void;
   /** Applique la récompense d'un mini-jeu (bonheur/amour/monnaie). */
@@ -87,9 +92,14 @@ export function GameProvider({ children }: { children: ReactNode }): JSX.Element
       heal: (who) => dispatch(A.heal(who)),
       praise: (who) => dispatch(A.praise(who)),
       comfort: (who) => dispatch(A.comfort(who)),
+      goToESIGELEC: (who) => dispatch(A.goToESIGELEC(who)),
+      playStardew: (who) => dispatch(A.playStardew(who)),
       tickle: () => dispatch(A.tickle()),
       cuddle: () => dispatch(A.cuddle()),
       playTogether: () => dispatch(A.playTogether()),
+      goToRestaurant: () => dispatch(A.goToRestaurant()),
+      goOnDate: () => dispatch(A.goOnDate()),
+      watchMovie: () => dispatch(A.watchMovie()),
       ackLoveMaxed: () => dispatch(A.ackLoveMaxed()),
       ackEvent: (id) => dispatch(A.ackEvent(id)),
       applyMinigameReward: (reward) => dispatch(A.finishMinigame(reward)),

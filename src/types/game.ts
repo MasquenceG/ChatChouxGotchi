@@ -7,7 +7,7 @@
 export type CreatureId = 'hedgehog' | 'owl';
 
 /** Stades de vie d'un personnage. */
-export type LifeStage = 'egg' | 'baby' | 'child' | 'adult';
+export type LifeStage = 'egg' | 'baby' | 'child' | 'student' | 'adult';
 
 /** Variantes d'apparence adulte (selon la qualité des soins reçus). */
 export type AdultVariant = 'A' | 'B' | 'C';
@@ -61,6 +61,9 @@ export interface Creature {
   adultVariant: AdultVariant | null;
   /** Timestamps (ms) des friandises récentes — l'abus dégrade la santé. */
   treatGivenAt: number[];
+  /** Au stade étudiant : a-t-il accompli au moins une action de déblocage
+   *  (goToESIGELEC ou playStardew) ? Condition nécessaire pour passer adulte. */
+  studentUnlocked: boolean;
   /** Durée cumulée (ms) de négligence (bonheur critique). Sert à la discipline douce. */
   neglectMs: number;
   /** État « grognon » (discipline adoucie) : ramené par comfort/praise. */
@@ -81,9 +84,14 @@ export type GameActionType =
   | 'heal' // administrer une dose de soin à un personnage malade
   | 'praise' // féliciter : bonheur + un peu d'amour
   | 'comfort' // réconforter un personnage négligé (enlève l'état grognon)
+  | 'goToESIGELEC' // stade étudiant : aller à l'école → énergie/santé, débloque adulte
+  | 'playStardew' // stade étudiant : jouer à Stardew → bonheur, débloque adulte
   | 'tickle' // guilis (les deux ensemble)
   | 'cuddle' // crac crac (les deux ensemble) 💞
-  | 'playTogether'; // jouer ensemble (les deux)
+  | 'playTogether' // jouer ensemble (les deux)
+  | 'goToRestaurant' // couple : sortie resto → bonheur + amour
+  | 'goOnDate' // couple : activité commune → bonheur + amour
+  | 'watchMovie'; // couple : soirée film → énergie + amour
 
 /** Cible d'une action : un personnage précis, ou le couple. */
 export type ActionTarget = CreatureId | 'couple';

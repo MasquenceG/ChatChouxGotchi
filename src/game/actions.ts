@@ -45,10 +45,18 @@ export const praise = (who: CreatureId, now?: number) =>
   doAction('praise', who, now);
 export const comfort = (who: CreatureId, now?: number) =>
   doAction('comfort', who, now);
+export const goToESIGELEC = (who: CreatureId, now?: number) =>
+  doAction('goToESIGELEC', who, now);
+export const playStardew = (who: CreatureId, now?: number) =>
+  doAction('playStardew', who, now);
 export const tickle = (now?: number) => doAction('tickle', 'couple', now);
 export const cuddle = (now?: number) => doAction('cuddle', 'couple', now);
 export const playTogether = (now?: number) =>
   doAction('playTogether', 'couple', now);
+export const goToRestaurant = (now?: number) =>
+  doAction('goToRestaurant', 'couple', now);
+export const goOnDate = (now?: number) => doAction('goOnDate', 'couple', now);
+export const watchMovie = (now?: number) => doAction('watchMovie', 'couple', now);
 
 export const ackLoveMaxed = (): GameDispatchAction => ({ type: 'ACK_LOVE_MAXED' });
 

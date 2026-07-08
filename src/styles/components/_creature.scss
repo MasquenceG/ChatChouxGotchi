@@ -149,6 +149,9 @@
   &[data-stage='child'] .creature__svg {
     transform: scale(0.92);
   }
+  &[data-stage='student'] .creature__svg {
+    transform: scale(0.95);
+  }
 
   // L'œuf se balance doucement plutôt que de sauter.
   &[data-stage='egg'] .creature__svg {

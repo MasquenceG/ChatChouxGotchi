@@ -76,6 +76,19 @@
     }
   }
 
+  &__couple-actions {
+    @include flex-center;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__couple-lock {
+    font-size: 0.9rem;
+    color: $color-muted;
+    font-weight: 600;
+    text-align: center;
+  }
+
   &__footer {
     text-align: center;
   }

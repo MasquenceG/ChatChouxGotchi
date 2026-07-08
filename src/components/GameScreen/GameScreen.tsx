@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
-import { ActionBar } from '@/components/ActionBar/ActionBar';
 import { CoupleEvent } from '@/components/CoupleEvent/CoupleEvent';
+import { CoupleMenu } from '@/components/CoupleMenu/CoupleMenu';
 import { CreatureCard } from '@/components/Creature/Creature';
 import { EventBanner } from '@/components/EventBanner/EventBanner';
 import { LoveMeter } from '@/components/LoveMeter/LoveMeter';
@@ -12,7 +12,7 @@ import { useGame } from '@/hooks/useGame';
 /** Écran principal du jeu : les deux personnages, l'amour du couple, les actions. */
 export function GameScreen(): JSX.Element {
   const { state, reset } = useGame();
-  const { status } = useCoupleStatus();
+  const { status, established } = useCoupleStatus();
   const [hearts, setHearts] = useState(false);
 
   // Effet visuel "crac crac" : écran tamisé + pluie de cœurs.
@@ -52,7 +52,14 @@ export function GameScreen(): JSX.Element {
         <CreatureCard id="owl" />
       </div>
 
-      <ActionBar onCuddleEffect={handleCuddleEffect} />
+      <div className="game__couple-actions">
+        <CoupleMenu onCuddleEffect={handleCuddleEffect} />
+        {!established && (
+          <p className="game__couple-lock">
+            🔒 Les activités du couple se débloquent quand Choupisson et ChatChoux sont adultes.
+          </p>
+        )}
+      </div>
 
       <MinigameBar />
 

@@ -37,7 +37,7 @@ function CareButton({
 /**
  * Regroupe toutes les actions de soin individuelles d'un personnage :
  * repas, friandise, jeu, sommeil, et les actions conditionnelles
- * (nettoyer, soigner, réconforter).
+ * (nettoyer, soigner, réconforter, actions étudiantes).
  */
 export function CareActions({ id }: CareActionsProps): JSX.Element {
   const { creature, isDirty, isSick, isGrumpy } = useCreatureStats(id);
@@ -50,6 +50,8 @@ export function CareActions({ id }: CareActionsProps): JSX.Element {
     heal,
     praise,
     comfort,
+    goToESIGELEC,
+    playStardew,
   } = useGame();
 
   const asleep = creature.asleep;
@@ -110,6 +112,24 @@ export function CareActions({ id }: CareActionsProps): JSX.Element {
           onClick={() => comfort(id)}
           disabled={asleep}
         />
+      )}
+      {creature.stage === 'student' && !creature.studentUnlocked && (
+        <>
+          <CareButton
+            action="goToESIGELEC"
+            label="🏫 Aller à l'ESIGELEC"
+            className="btn--study"
+            onClick={() => goToESIGELEC(id)}
+            disabled={asleep}
+          />
+          <CareButton
+            action="playStardew"
+            label="🌱 Jouer à Stardew"
+            className="btn--stardew"
+            onClick={() => playStardew(id)}
+            disabled={asleep}
+          />
+        </>
       )}
     </div>
   );

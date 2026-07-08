@@ -14,6 +14,7 @@ import {
   OwlBaby,
   OwlChild,
 } from './stages/OwlStages';
+import { HedgehogStudent, OwlStudent } from './stages/StudentStages';
 import type { AdultVariant, CreatureId, LifeStage } from '@/types/game';
 
 interface CreatureSpriteProps extends CreatureSvgProps {
@@ -31,6 +32,7 @@ const ADULT: Record<CreatureId, Record<AdultVariant, Comp>> = {
 
 const BABY: Record<CreatureId, Comp> = { hedgehog: HedgehogBaby, owl: OwlBaby };
 const CHILD: Record<CreatureId, Comp> = { hedgehog: HedgehogChild, owl: OwlChild };
+const STUDENT: Record<CreatureId, Comp> = { hedgehog: HedgehogStudent, owl: OwlStudent };
 
 /**
  * Sélectionne le bon SVG selon (personnage, stade, variante adulte) et lui
@@ -52,6 +54,8 @@ export function CreatureSprite({
       return BABY[id](props);
     case 'child':
       return CHILD[id](props);
+    case 'student':
+      return STUDENT[id](props);
     case 'adult':
       return ADULT[id][variant ?? 'B'](props);
     default:

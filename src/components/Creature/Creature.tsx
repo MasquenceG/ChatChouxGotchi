@@ -13,6 +13,7 @@ const STAGE_LABEL: Record<LifeStage, string> = {
   egg: 'Œuf',
   baby: 'Bébé',
   child: 'Jeune',
+  student: 'Étudiant ESIGELEC',
   adult: 'Adulte',
 };
 
@@ -97,6 +98,13 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
         <p className="creature__hatching">🥚 L'œuf va bientôt éclore…</p>
       ) : (
         <>
+          {creature.stage === 'student' && (
+            <p className="creature__hatching">
+              {creature.studentUnlocked
+                ? `✨ Diplôme en vue ! ${creature.name} va bientôt devenir adulte…`
+                : '🎓 En pleine école d'ingé ! Va à l'ESIGELEC ou joue à Stardew pour évoluer.'}
+            </p>
+          )}
           {isDepressed ? (
             <p className="creature__note">
               {creature.name} a le moral en berne… entoure-le de soins 💗

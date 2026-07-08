@@ -1,5 +1,7 @@
 /**
- * Logique pure du cycle de vie (évolution œuf → bébé → enfant → adulte).
+ * Logique pure du cycle de vie (évolution œuf → bébé → enfant → étudiant → adulte).
+ * Le passage child→student est temporel. Le passage student→adult est conditionné
+ * par au moins une action de déblocage (goToESIGELEC ou playStardew).
  */
 
 import {
@@ -49,15 +51,25 @@ export const accumulateHappiness = (
 /**
  * Fait progresser le stade de vie selon le temps écoulé depuis `stageSince`.
  * Gère plusieurs transitions d'affilée (utile au rattrapage offline).
- * Retourne le personnage (potentiellement) faisant évoluer stage/variant.
+ * Exception : le passage student→adult est bloqué jusqu'à ce que `studentUnlocked`
+ * soit true (condition remplie par goToESIGELEC ou playStardew).
  */
 export const advanceStage = (creature: Creature, now: number): Creature => {
   let { stage, stageSince, adultVariant } = creature;
 
-  // Tant qu'un stade a une durée et qu'elle est dépassée, on avance.
   for (;;) {
     if (stage === 'adult') break;
-    const duration = STAGE_DURATIONS_MS[stage];
+
+    // Le stade étudiant ne se quitte que par action, pas par le temps.
+    if (stage === 'student') {
+      if (!creature.studentUnlocked) break;
+      // Une fois débloqué, la transition est immédiate.
+      stage = 'adult';
+      adultVariant = adultVariant ?? pickAdultVariant(creature.happinessAccum);
+      break;
+    }
+
+    const duration = STAGE_DURATIONS_MS[stage as Exclude<LifeStage, 'adult' | 'student'>];
     if (now - stageSince < duration) break;
 
     const upcoming = nextStage(stage);
@@ -65,6 +77,7 @@ export const advanceStage = (creature: Creature, now: number): Creature => {
     stageSince += duration;
     stage = upcoming;
 
+    // Pas de variante à la transition vers étudiant.
     if (stage === 'adult' && adultVariant === null) {
       adultVariant = pickAdultVariant(creature.happinessAccum);
     }

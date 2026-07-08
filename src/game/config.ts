@@ -11,8 +11,8 @@ import type {
   StatKey,
 } from '@/types/game';
 
-export const SAVE_VERSION = 9;
-export const STORAGE_KEY = 'chatchouxgotchi:save:v9';
+export const SAVE_VERSION = 10;
+export const STORAGE_KEY = 'chatchouxgotchi:save:v10';
 
 /** Bornes des stats. */
 export const STAT_MIN = 0;
@@ -61,8 +61,10 @@ export const SICK_GAIN_FACTOR = 0.5;
 
 /** Quand un personnage dort, l'énergie remonte au lieu de descendre. */
 export const SLEEP_ENERGY_REGEN_PER_SECOND = 1.2;
-/** Le bonheur se dégrade plus lentement pendant le sommeil. */
-export const SLEEP_HAPPINESS_DECAY_FACTOR = 0.4;
+/** Le bonheur se dégrade très lentement pendant le sommeil. */
+export const SLEEP_HAPPINESS_DECAY_FACTOR = 0.15;
+/** La faim se dégrade très lentement pendant le sommeil (métabolisme au repos). */
+export const SLEEP_HUNGER_DECAY_FACTOR = 0.15;
 
 /** L'amour du couple dérive doucement (modèle « actions + dérive atténuée »).
  *  Plus faible qu'avant : l'essentiel de l'amour vient désormais des actions. */
@@ -91,8 +93,15 @@ export const ACTION_STAT_GAINS: Partial<
   heal: { health: 15 },
   praise: { happiness: 15 },
   comfort: { happiness: 12, energy: 4 },
+  // Stade étudiant
+  goToESIGELEC: { energy: -15, health: 5, happiness: 8 },
+  playStardew: { happiness: 30, energy: -8 },
+  // Actions couple
   tickle: { happiness: 20 },
   playTogether: { happiness: 18, energy: -8 },
+  goToRestaurant: { happiness: 28, hunger: 30, energy: -5 },
+  goOnDate: { happiness: 35, energy: -10 },
+  watchMovie: { happiness: 22, energy: 8 },
 };
 
 /** Boost d'amour du couple par action. */
@@ -105,18 +114,28 @@ export const ACTION_LOVE_GAIN: Record<GameActionType, number> = {
   heal: 4,
   praise: 4,
   comfort: 5,
+  goToESIGELEC: 0,
+  playStardew: 0,
   tickle: 10,
   cuddle: 20,
   playTogether: 12,
+  goToRestaurant: 18,
+  goOnDate: 22,
+  watchMovie: 14,
 };
 
 /** Cooldowns (ms) pour limiter le spam de certaines actions. */
 export const ACTION_COOLDOWN_MS: Partial<Record<GameActionType, number>> = {
   feedTreat: 6_000,
   praise: 5_000,
+  goToESIGELEC: 20_000,
+  playStardew: 15_000,
   tickle: 8_000,
   cuddle: 30_000,
   playTogether: 12_000,
+  goToRestaurant: 60_000,
+  goOnDate: 45_000,
+  watchMovie: 30_000,
 };
 
 // --- Friandises & discipline douce -----------------------------------------
@@ -146,21 +165,24 @@ export const CREATURE_META: Record<CreatureId, { name: string; emoji: string }> 
 // --- Cycle de vie & évolution ----------------------------------------------
 
 /** Durée passée dans chaque stade avant de passer au suivant (ms).
- *  `adult` = stade final (pas de durée). Rythme « démo-friendly » en heures. */
-export const STAGE_DURATIONS_MS: Record<Exclude<LifeStage, 'adult'>, number> = {
+ *  `adult` = stade final (pas de durée). Rythme « démo-friendly » en heures.
+ *  Le stade `student` n'a pas de durée fixe : la progression vers adulte est
+ *  conditionnée par une action (goToESIGELEC ou playStardew). */
+export const STAGE_DURATIONS_MS: Record<Exclude<LifeStage, 'adult' | 'student'>, number> = {
   egg: 10 * 60 * 1000, // ~10 min avant l'éclosion
   baby: 2 * 60 * 60 * 1000, // ~2 h
   child: 6 * 60 * 60 * 1000, // ~6 h
 };
 
 /** Ordre des stades pour la progression. */
-export const STAGE_ORDER: LifeStage[] = ['egg', 'baby', 'child', 'adult'];
+export const STAGE_ORDER: LifeStage[] = ['egg', 'baby', 'child', 'student', 'adult'];
 
 /** Le decay est plus rapide au stade bébé (plus fragile / demande d'attention). */
 export const STAGE_DECAY_MULTIPLIER: Record<LifeStage, number> = {
   egg: 0, // l'œuf ne décline pas
   baby: 1.6,
   child: 1.15,
+  student: 1.2, // un peu plus stressé qu'un adulte
   adult: 1,
 };
 
