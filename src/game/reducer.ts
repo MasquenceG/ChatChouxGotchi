@@ -142,9 +142,7 @@ const decayCreature = (creature: Creature, seconds: number): Creature => {
     );
   }
 
-  // Réveil automatique quand l'énergie est pleine.
-  const asleep = creature.asleep && next.energy < STAT_MAX;
-  return { ...creature, stats: next, asleep };
+  return { ...creature, stats: next };
 };
 
 /** Moyenne du bien-être d'un personnage (0..100). */

@@ -25,12 +25,12 @@ export const TICK_INTERVAL_MS = 5_000;
  * Decay par seconde réelle, par stat.
  * On exprime par seconde puis on multiplie par le temps écoulé (gère l'offline).
  */
-// Rythme « Tamagotchi » : une stat pleine se vide en ~3 h (10 800 s).
+// Rythme adouci : une stat pleine se vide en ~9 h (3× plus lent qu'avant).
 export const DECAY_PER_SECOND: Record<StatKey, number> = {
-  hunger: 0.0093, // ~3 h
-  energy: 0.0067, // ~4 h (un peu plus lent)
-  happiness: 0.0079, // ~3,5 h
-  health: 0.0028, // ~10 h : la santé baisse lentement d'elle-même
+  hunger: 0.0031, // ~9 h
+  energy: 0.0022, // ~12 h
+  happiness: 0.0026, // ~10 h
+  health: 0.00093, // ~30 h
 };
 
 /** Seuil de stat « au plancher » qui met la santé en danger. */
