@@ -183,7 +183,7 @@ Se déclenche automatiquement sur push `master`. Build l'app (délégué à **Or
 
 1. Crée une **service connection ARM** dans Azure DevOps (Project settings → Service connections)
    pointant vers l'abonnement contenant `rg-minisites`.
-2. Vérifie que son nom est `sc-minisites` dans les deux pipelines (ou adapte la variable).
+2. Vérifie que son nom est `rg-minisites` dans les deux pipelines (ou adapte la variable).
 3. Lance **Infra** d'abord, puis **Deploy**.
 
 ---

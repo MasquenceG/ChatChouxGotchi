@@ -19,7 +19,7 @@ pool:
 
 variables:
   # ⚙️ À ADAPTER : même service connection ARM que la pipeline Infra.
-  azureServiceConnection: 'sc-minisites'
+  azureServiceConnection: 'rg-minisites'
   resourceGroup: 'rg-minisites'
   staticWebAppName: 'chatchouxgotchi'
 

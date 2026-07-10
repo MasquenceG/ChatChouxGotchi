@@ -9,7 +9,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  azureServiceConnection: 'sc-minisites'
+  azureServiceConnection: 'rg-minisites'
   resourceGroup: 'rg-minisites'
   location: 'westeurope'
   staticWebAppName: 'chatchouxgotchi'
