@@ -18,7 +18,6 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  # ⚙️ À ADAPTER : même service connection ARM que la pipeline Infra.
   azureServiceConnection: 'rg-minisites'
   resourceGroup: 'rg-minisites'
   staticWebAppName: 'chatchouxgotchi'
