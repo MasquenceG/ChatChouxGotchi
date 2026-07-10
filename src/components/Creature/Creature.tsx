@@ -102,7 +102,7 @@ export function CreatureCard({ id }: CreatureCardProps): JSX.Element {
             <p className="creature__hatching">
               {creature.studentUnlocked
                 ? `✨ Diplôme en vue ! ${creature.name} va bientôt devenir adulte…`
-                : '🎓 En pleine école d'ingé ! Va à l'ESIGELEC ou joue à Stardew pour évoluer.'}
+                : "🎓 En pleine école d'ingé ! Va à l'ESIGELEC ou joue à Stardew pour évoluer."}
             </p>
           )}
           {isDepressed ? (
