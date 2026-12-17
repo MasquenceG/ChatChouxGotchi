@@ -168,7 +168,7 @@ docker compose -f docker/docker-compose.yml down          # arrêter
 
 ## 🌐 Déploiement — GitHub Pages
 
-En ligne sur **https://masquenceg.github.io/ChatChouxGotchi/**, publié par `.github/workflows/deploy-pages.yml` à chaque push sur `master` : build Vite avec `BASE_PATH=/ChatChouxGotchi/` (base `/` par défaut, en local comme sur Azure).
+En ligne sur **https://chatchouxgotchi.masquence.fr/**, publié par `.github/workflows/deploy-pages.yml` à chaque push sur `master` : build Vite (base `/` par défaut, en local comme sur Azure).
 
 ## ☁️ Déploiement — Azure Static Web Apps
 

@@ -23,9 +23,9 @@ Pas de Node sur la machine : tout passe par Docker.
 
 ## Déploiement
 
-- **GitHub Pages** (repo `MasquenceG/ChatChouxGotchi`, public) : `.github/workflows/deploy-pages.yml` build à chaque push sur `master` avec `BASE_PATH=/ChatChouxGotchi/` → https://masquenceg.github.io/ChatChouxGotchi/.
+- **GitHub Pages** (repo `MasquenceG/ChatChouxGotchi`, public) : `.github/workflows/deploy-pages.yml` build à chaque push sur `master` → https://chatchouxgotchi.masquence.fr/.
 - **Azure** (historique) : Static Web App `chatchouxgotchi` dans `rg-minisites`, via `pipelines/infra-pipeline.yml` et `pipelines/deploy-pipeline.yml` (Azure DevOps).
-- Règle de base : `vite.config.ts` lit `base` dans `BASE_PATH` (`/` par défaut). Ne jamais coder en dur une URL absolue vers un fichier de `public/` : préfixer avec `import.meta.env.BASE_URL`. Tous les sites `masquenceg.github.io` partagent la même origine : clés `localStorage` toujours préfixées, jamais de `localStorage.clear()`.
+- Règle de base : `vite.config.ts` lit `base` dans `BASE_PATH` (`/` par défaut). Ne jamais coder en dur une URL absolue vers un fichier de `public/` : préfixer avec `import.meta.env.BASE_URL`. Clés `localStorage` toujours préfixées, jamais de `localStorage.clear()`.
 
 ## Docs
 
